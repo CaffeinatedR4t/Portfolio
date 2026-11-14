@@ -8,8 +8,9 @@
 }
 
 .faq-container {
+  --gutter: 3rem;
   max-width: 100%;
-  padding: 0 3rem; /* match projects container */
+  padding: 0 var(--gutter); /* match projects container */
 }
 
 /* Match Projects section-header */
@@ -36,12 +37,7 @@
 
 /* Match project-list-container */
 .faq-list {
-  width: 100vw;
-  position: relative;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
+  margin: 0 calc(-1 * var(--gutter));
   border-top: 1px solid #1a1a1a;
   display: flex;
   flex-direction: column;
@@ -51,7 +47,7 @@
 .faq-item {
   border-bottom: 1px solid #1a1a1a;
   cursor: pointer;
-  padding: 1.5rem 3rem;
+  padding: 1.5rem var(--gutter);
   transition: background 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -105,9 +101,6 @@
 
 @media (max-width: 768px) {
   .faq-container {
-    padding: 0 1.5rem;
-  }
-  .faq-item {
-    padding: 1.5rem;
+    --gutter: 1.5rem;
   }
 }

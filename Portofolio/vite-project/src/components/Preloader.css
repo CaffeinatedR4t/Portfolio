@@ -46,7 +46,7 @@
 }
 
 .loader-enter span {
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: clamp(0.6rem, 0.85vw, 0.75rem);
   color: rgba(255, 255, 255, 0.5);
   letter-spacing: 4px;
@@ -128,7 +128,7 @@
   top: 50%;
   left: 0;
   z-index: 2;
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: clamp(0.8rem, 1.1vw, 0.95rem);
   color: #ffffff;
   font-weight: 400;
@@ -194,7 +194,7 @@
 }
 
 .loader-tagline {
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: clamp(0.65rem, 1vw, 0.75rem);
   color: #808080;
   letter-spacing: 3px;

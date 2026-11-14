@@ -1,18 +1,24 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion, useMotionValue } from 'framer-motion'
+import { motion as Motion, useMotionValue } from 'framer-motion'
+import AsciiHero from './AsciiHero'
 import './Home.css'
-
-const easeOutExpo = [0.16, 1, 0.3, 1]
 
 function Home() {
   const scaleMV        = useMotionValue(1)
   const borderRadiusMV = useMotionValue(0)
   const yMV            = useMotionValue(0)
+  const backdropRef    = useRef(null)
 
   useEffect(() => {
     const onScroll = ({ scroll }) => {
       const vh      = window.innerHeight
       const exitEnd = vh * 1.5
+
+      // Hide the matrix behind the hero only until the hero has slid away,
+      // so the footer can still reveal it
+      if (backdropRef.current) {
+        backdropRef.current.style.display = scroll < vh * 2.0 ? 'block' : 'none'
+      }
 
       const t = Math.min(scroll / exitEnd, 1)
       scaleMV.set(1 - t * 0.75)
@@ -32,6 +38,7 @@ function Home() {
     const tryAttach = () => {
       if (!window.lenis) return false
       window.lenis.on('scroll', onScroll)
+      onScroll({ scroll: window.lenis.scroll })
       return true
     }
 
@@ -42,65 +49,15 @@ function Home() {
     return () => window.lenis?.off('scroll', onScroll)
   }, [scaleMV, borderRadiusMV, yMV])
 
-  const scrollToContact = (e) => {
-    e.preventDefault()
-    const contactSection = document.getElementById('contact')
-    if (contactSection) {
-      if (window.lenis) {
-        window.lenis.scrollTo(contactSection, {
-          offset: -80,
-          duration: 1,
-          easing: (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
-        })
-      } else {
-        contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    }
-  }
-
   return (
     <div className="home-scroll-wrapper">
-    <motion.section id="home" className="section" style={{ scale: scaleMV, borderRadius: borderRadiusMV, y: yMV, originX: '50%', originY: '50%' }}>
-      <motion.div
-        className="home-top-left"
-        initial={{ opacity: 0, y: -30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.3, ease: easeOutExpo }}
-      >
-        <h1 className="sr-only">Jeremy Joseph Pohar - Full-Stack Developer, Cybersecurity Enthusiast & AI Integration Portfolio</h1>
-        <h2>Jeremy Joseph Pohar</h2>
-        <p>JAKARTA, INDONESIA</p>
-      </motion.div>
+    <div className="home-backdrop" ref={backdropRef} aria-hidden="true" />
+    <Motion.section id="home" className="section" style={{ scale: scaleMV, borderRadius: borderRadiusMV, y: yMV, originX: '50%', originY: '50%' }}>
+      <h1 className="sr-only">Jeremy Joseph Pohar - Full-Stack Developer, Cybersecurity Enthusiast & AI Integration Portfolio</h1>
 
-      <motion.video 
-        className="home-background-video" 
-        autoPlay 
-        loop 
-        muted 
-        playsInline
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.1, ease: easeOutExpo }}
-      >
-        <source src="/videos/particleizer_remix_scene.webm" type="video/webm" />
-      </motion.video>
+      <AsciiHero />
 
-      <motion.div
-        className="home-bottom-left"
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.5, ease: easeOutExpo }}
-      >
-        <button className="cta-button" onClick={scrollToContact}>
-          CONNECT
-        </button>
-        
-        
-        <p className="home-year">©2026</p>
-      </motion.div>
-
-
-    </motion.section>
+    </Motion.section>
     </div>
   )
 }

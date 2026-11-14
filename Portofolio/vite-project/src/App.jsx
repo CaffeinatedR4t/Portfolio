@@ -1,29 +1,52 @@
 import { useEffect, useState, useRef } from 'react'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import { FaVolumeUp, FaVolumeMute } from 'react-icons/fa'
 import Lenis from '@studio-freight/lenis'
-import Preloader from './components/Preloader'
 import Navbar from './components/Navbar'
 import Home from './components/Home'
 import About from './components/About'
 import Projects from './components/Projects'
-import Services from './components/Services'
-import Contact from './components/Contact'
+import Certifications from './components/Certifications'
 import Footer from './components/Footer'
 import StickyMatrix from './components/StickyMatrix'
-import ScrollReveal from './components/ScrollReveal'
-import AboutModal from './components/AboutModal'
-import WebGLCursor from './components/WebGLCursor'
-import FAQ from './components/FAQ'
-import { motion } from 'framer-motion'
+import DotGrid from './components/DotGrid'
+import PlaceholderPage from './pages/PlaceholderPage'
+import ProjectPlaceholderPage from './pages/ProjectPlaceholderPage'
 import './App.css'
 
+// Hidden from the homepage but kept for reuse: ScrollReveal, Services, FAQ, Contact,
+// AboutModal, and CertificationsStickyList (in About.jsx).
+// Disabled site-wide but kept for reuse: Preloader, WebGLCursor.
+function HomePage() {
+  return (
+    <>
+      <Home />
+      <About />
+      <Projects />
+      <Certifications />
+
+      <div className="footer-sticky-wrapper">
+        <Footer />
+      </div>
+
+      <div className="matrix-reveal-spacer" aria-hidden="true" />
+
+      <StickyMatrix />
+    </>
+  )
+}
+
 function App() {
-  const [isLoading, setIsLoading] = useState(true)
   const [isMuted, setIsMuted] = useState(true)
   const lenisRef = useRef(null)
   const rafIdRef = useRef(null)
-  const muteBtnRef = useRef(null)
   const bgMusicRef = useRef(null)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    if (window.lenis) window.lenis.scrollTo(0, { immediate: true })
+    else window.scrollTo(0, 0)
+  }, [pathname])
 
   useEffect(() => {
     const lenisInstance = new Lenis({
@@ -197,69 +220,33 @@ function App() {
     };
   }, [isMuted]);
 
-  // Slide mute button out on scroll, back when idle
-  useEffect(() => {
-    let timer
-    const handleScroll = () => {
-      muteBtnRef.current?.classList.add('is-scrolling')
-      clearTimeout(timer)
-      timer = setTimeout(() => muteBtnRef.current?.classList.remove('is-scrolling'), 800)
-    }
-    window.addEventListener('wheel', handleScroll, { passive: true })
-    window.addEventListener('touchmove', handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener('wheel', handleScroll)
-      window.removeEventListener('touchmove', handleScroll)
-      clearTimeout(timer)
-    }
-  }, [])
-
-  const [isAboutOpen, setIsAboutOpen] = useState(false)
-
-  const handlePreloaderComplete = () => {
-    setIsLoading(false)
-  }
-
   return (
     <div className="App" style={{ background: '#000000' }}>
-      <WebGLCursor />
+      <DotGrid />
       <audio
         ref={bgMusicRef}
         src="/audio/ytmp3free.cc_the-formula-youtubemp3free.org.mp3"
         loop
       />
-      {isLoading && <Preloader onComplete={handlePreloaderComplete} />}
+      <Navbar />
 
-      <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/work" element={<PlaceholderPage title="WORK" />} />
+        <Route path="/work/:projectSlug" element={<ProjectPlaceholderPage />} />
+        <Route path="/about" element={<PlaceholderPage title="ABOUT" />} />
+        <Route path="/contact" element={<PlaceholderPage title="CONTACT" />} />
+        <Route path="*" element={<PlaceholderPage title="404" />} />
+      </Routes>
 
-      <Navbar onAboutClick={() => setIsAboutOpen(true)} />
-
-      <Home />
-      <About />
-      <Projects />
-      <ScrollReveal />
-      <Services />
-      <FAQ />
-      <Contact />
-
-        {/* Footer sticky wrapper */}
-        <div className="footer-sticky-wrapper">
-          <Footer />
-        </div>
-
-        <div className="matrix-reveal-spacer" aria-hidden="true" />
-
-        <StickyMatrix />
-
-        <button
-          ref={muteBtnRef}
-          className="mute-btn"
-          onClick={() => setIsMuted(prev => !prev)}
-          aria-label="Toggle Sound"
-          title={isMuted ? 'Unmute' : 'Mute'}
-        >
-          {isMuted ? <FaVolumeMute /> : <FaVolumeUp />}
-        </button>
+      <button
+        className="mute-btn"
+        onClick={() => setIsMuted(prev => !prev)}
+        aria-label="Toggle Sound"
+        title={isMuted ? 'Unmute' : 'Mute'}
+      >
+        {isMuted ? <FaVolumeMute /> : <FaVolumeUp />}
+      </button>
     </div>
   )
 }

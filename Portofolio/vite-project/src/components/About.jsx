@@ -1,6 +1,6 @@
 import './About.css'
 import { useState, useEffect, useRef } from 'react'
-import { AnimatePresence, motion, useMotionValue } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { 
   SiTypescript, 
   SiJavascript, 
@@ -56,7 +56,7 @@ const RStudioLogo = () => (
       y="85" 
       fontSize="64" 
       fontWeight="700" 
-      fontFamily="'Helvetica Neue', Arial, sans-serif" 
+      fontFamily="var(--font-primary)" 
       textAnchor="middle" 
       fill="white"
       style={{ letterSpacing: '-2px' }}
@@ -65,60 +65,6 @@ const RStudioLogo = () => (
     </text>
   </svg>
 )
-
-// ✅ CERTIFICATION DATA
-const certificationsData = [
-  {
-    id: 1,
-    title: "HCIA-AI V3.5",
-    issuer: "Huawei",
-    date: "March 2025",
-    description: "Comprehensive certification covering AI fundamentals, machine learning algorithms, deep learning frameworks, and practical applications of artificial intelligence in real-world scenarios.",
-    image: "/images/1757263374472.webp",
-    pdf: null, // No PDF
-    logo: "/images/huawei-logo-communication-13-1102022835.webp"
-  },
-  {
-    id: 2,
-    title: "Python Intermediate",
-    issuer: "Sololearn",
-    date: "May 2025",
-    description: "Advanced Python programming certification covering object-oriented programming, decorators, generators, error handling, and best practices for writing clean, efficient Python code.",
-    image: "/images/cf42e461-75c2-4823-b515-f953be549a55.webp",
-    pdf: "/certs/31a36364-2ae2-41a7-8a17-d5ae64270025.pdf",
-    logo: "/images/sololearn-logo-11CA9A21E1-seeklogo.com-2507789615.webp"
-  },
-  {
-    id: 3,
-    title: "Cybersecurity Fundamentals",
-    issuer: "IBM",
-    date: "November 2025",
-    description: "Foundational certification in cybersecurity covering threat landscape, security principles, cryptography, network security, and best practices for protecting digital assets.",
-    image: "/images/cybersecurity-fundamentals.webp",
-    pdf: "/certs/IBMDesign20260212-32-t4abd9.pdf",
-    logo: "/images/ibm-blue-logo-transparent-background-3197318730.webp"
-  },
-  {
-    id: 4,
-    title: "Getting Started with Cybersecurity",
-    issuer: "IBM",
-    date: "November 2025",
-    description: "Introduction to cybersecurity concepts, including security frameworks, risk management, incident response, and hands-on experience with security tools and techniques.",
-    image: "/images/getting-started-with-cybersecurity.webp",
-    pdf: "/certs/IBMDesign20260212-33-qfwwb4.pdf",
-    logo: "/images/ibm-blue-logo-transparent-background-3197318730.webp"
-  },
-  {
-    id: 5,
-    title: "EF SET English C1",
-    issuer: "EF Standard English Test",
-    date: "June 2025",
-    description: "Advanced English proficiency certification (C1 level) demonstrating strong command of English language skills including reading comprehension, listening, and communication.",
-    image: "/images/efset.webp",
-    pdf: "/certs/EF SET Certificate.pdf",
-    logo: "/images/the-ef-standard-english-test-logo-D48EA85B7F-seeklogo.com-2829443847.webp"
-  }
-]
 
 function About() {
   // Tech stack arrays
@@ -215,7 +161,6 @@ function About() {
           transition={{ duration: 0.8, ease: sectionEasing, delay: 0.2 }}
         >
           <h2 className="section-title">ABOUT</h2>
-          <p className="section-subtitle">Get to know me</p>
         </motion.div>
 
         <div className="about-content">
@@ -226,7 +171,7 @@ function About() {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.8, ease: sectionEasing, delay: 0.35 }}
           >
-            Full-Stack Developer. Cybersecurity Enthusiast. Founder. Critical Thinker.
+            Full-Stack Developer. Cybersecurity Enthusiast. Founder. Software Engineer.
           </motion.h3>
 
           <motion.p
@@ -237,16 +182,6 @@ function About() {
             transition={{ duration: 0.8, ease: sectionEasing, delay: 0.5 }}
           >
             I'm Jeremy Joseph Pohar with 4+ years of experience, I build secure, scalable, and user-focused digital experiences across web, mobile, and AI. I enjoy solving complex problems, learning continuously, and creating technology that makes a meaningful impact.
-          </motion.p>
-
-          <motion.p
-            className="about-moto"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8, ease: sectionEasing, delay: 0.65 }}
-          >
-            In pursuit of greatness.
           </motion.p>
 
             {/* ── Action Buttons Row ── */}
@@ -380,8 +315,6 @@ function About() {
         </div>
       </div>
 
-      {/* ✅ CERTIFICATIONS STICKY LIST — full-width, outside the constrained container */}
-      <CertificationsStickyList certifications={certificationsData} />
       <CalendarModal 
         isOpen={isCalendarOpen} 
         onClose={() => setIsCalendarOpen(false)} 
@@ -407,7 +340,8 @@ function StaticTechGrid({ items, itemVariants }) {
   )
 }
 
-function CertificationsStickyList({ certifications }) {
+// Previous scroll-stacking certifications layout, kept for reuse (not rendered on the homepage)
+export function CertificationsStickyList({ certifications }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const sectionRef = useRef(null)
   const slideRefs = useRef([])

@@ -37,38 +37,29 @@
 }
 
 .about-role {
-  font-family: var(--font-accent);
-  font-size: 1.25rem;
+  font-family: var(--font-primary);
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.2;
   font-weight: 500;
   color: #ffffff;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
   text-align: center;
   letter-spacing: 1px;
 }
 
 .highlight-text {
-  color: #cc0000; /* project's red accent */
+  color: var(--accent-red);
 }
 
 .about-description {
   font-size: 1.1rem;
   color: #c0c0c0;
   line-height: 1.8;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
   text-align: center;
   max-width: 800px;
   margin-left: auto;
   margin-right: auto;
-}
-
-.about-moto {
-  font-size: 0.95rem;
-  font-weight: 400;
-  font-style: italic;
-  color: #808080;
-  letter-spacing: 1px;
-  margin-top: 1.5rem;
-  text-align: center;
 }
 
 /* ── Tech Stack ─────────────────────────────── */
@@ -122,7 +113,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: 2.5rem;
   font-weight: 700;
   /* Composite-only transition — no layout/paint */
@@ -153,7 +144,7 @@
 }
 
 .tech-icon span {
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   color: #808080;
   font-size: 0.8rem;
   letter-spacing: 1px;
@@ -316,7 +307,7 @@
 }
 
 .cert-counter {
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: 0.72rem;
   color: #444;
   letter-spacing: 3px;
@@ -349,7 +340,7 @@
 }
 
 .cert-issuer {
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: 0.72rem;
   color: #555;
   letter-spacing: 2px;
@@ -373,7 +364,7 @@
   border: 1px solid #ffffff;
   color: #ffffff;
   text-decoration: none;
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   letter-spacing: 2px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -470,7 +461,7 @@
   align-items: center;
   justify-content: center;
   background: #0a0a0a;
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   color: rgba(255,255,255,0.15);
   font-size: 0.8rem;
   letter-spacing: 3px;
@@ -492,7 +483,7 @@
   .cert-section-heading { font-size: clamp(1.6rem, 6vw, 2.2rem); }
   .cert-view-btn { margin-top: 1rem; }
   .cert-right-col { width: 100%; }
-  .cert-right-sticky { position: relative; top: 0; height: 80vw; padding: 0 1.5rem 2rem; }
+  .cert-right-sticky { position: relative; top: 0; height: 80vw; padding: 0 3rem 2rem; }
   .cert-image-stack { border-radius: 0; }
 }
 
@@ -523,7 +514,7 @@
   color: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 0;
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 2px;
@@ -574,7 +565,7 @@
   color: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 0;
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 2px;
@@ -618,7 +609,7 @@
   color: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 0;
-  font-family: var(--font-accent);
+  font-family: var(--font-primary);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 2px;
@@ -682,7 +673,7 @@
     position: sticky;
     top: 0;
     height: 45vh;
-    padding: 2rem 5%;
+    padding: 2rem 3rem;
     background: linear-gradient(to bottom, rgba(0,0,0,1) 85%, transparent);
     pointer-events: all;
     box-sizing: border-box;
@@ -733,6 +724,8 @@
   }
 }
 @media (max-width: 768px) {
+  .cert-left-sticky,
+  .cert-right-sticky { padding-left: 1.5rem; padding-right: 1.5rem; }
   .icon-box { width: 70px; height: 70px; font-size: 2rem; }
   .carousel-container { padding: 1rem 0; min-height: 350px; }
   .carousel-arrow { width: 40px; height: 40px; font-size: 1rem; }

@@ -2,6 +2,8 @@
   --primary-color: #ffffff;
   --secondary-color: #808080;
   --accent-color: #ffffff;
+  --accent-red: #f22613;
+  --bottom-nav-height: calc(32px + 1rem);
   --bg-dark: #000000;
   --bg-darker: #000000;
   --text-light: #ffffff;
@@ -9,8 +11,8 @@
   --border-color: #1a1a1a;
   --grid-color: rgba(255, 255, 255, 0.03);
   
-  --font-primary: 'Rajdhani', sans-serif;
-  --font-accent: 'Orbitron', sans-serif;
+  --font-primary: 'JetBrains Mono', monospace;
+  --font-accent: 'Akira Expanded', sans-serif;
 }
 
 * {
@@ -25,6 +27,14 @@ body {
   color: #ffffff;
   line-height: 1.6;
   overflow-x: clip; /* clip prevents horizontal scroll without breaking position:sticky */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-accent);
+}
+
+button, input, textarea, select {
+  font-family: var(--font-primary);
 }
 
 .App {
@@ -78,8 +88,8 @@ body {
   z-index: 0;
 }
 
-::selection { background: #cc0000; color: #ffffff; }
-::-moz-selection { background: #cc0000; color: #ffffff; text-shadow: none; }
+::selection { background: var(--accent-red); color: #ffffff; }
+::-moz-selection { background: var(--accent-red); color: #ffffff; text-shadow: none; }
 
 .footer-sticky-wrapper {
   position: relative;
@@ -93,12 +103,9 @@ footer {
   background: #000000;
 }
 
-/* Spacer — same height as matrix (100vh).
-   Lives in normal flow AFTER the sticky footer.
-   Gives Lenis the scroll distance needed for the
-   footer to unstick and slide away off screen. */
+/* Limit the matrix revealed beneath the footer to 30vh. */
 .matrix-reveal-spacer {
-  height: 85vh;
+  height: 30vh;
   background: transparent; /* transparent so fixed matrix shows through */
   pointer-events: none;
   position: relative;
@@ -121,10 +128,10 @@ html.lenis body { height: auto; }
 /* ── Global Mute Button ─────────────────────── */
 .mute-btn {
   position: fixed;
-  top: 2.2rem;
+  bottom: 2rem;
   right: 3rem;
-  width: 30px;
-  height: 30px;
+  width: var(--bottom-nav-height);
+  height: var(--bottom-nav-height);
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(12px);
   border: none;
@@ -136,18 +143,33 @@ html.lenis body { height: auto; }
   cursor: pointer;
   z-index: 1003; /* Lower z-index so preloader is definitely on top */
   border-radius: 0;
-  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.4s,
-              color 0.3s ease,
+  transition: color 0.3s ease,
               border-color 0.3s ease;
   overflow: hidden;
   padding: 0;
 }
 
-.mute-btn.is-scrolling {
-  transform: translateX(80px);
-  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0s,
-              color 0.3s ease,
-              border-color 0.3s ease;
+/* Keep the square sound control beside the shorter mobile dock. */
+@media (max-width: 968px) {
+  :root {
+    --bottom-nav-height: calc(40px + 1.4rem);
+  }
+
+  .mute-btn {
+    bottom: 1.5rem;
+    right: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --bottom-nav-height: calc(36px + 1.2rem);
+  }
+
+  .mute-btn {
+    bottom: 1rem;
+    right: 1rem;
+  }
 }
 
 .mute-btn::before {

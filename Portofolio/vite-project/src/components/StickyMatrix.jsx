@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
 import './StickyMatrix.css'
 
+// Canvas can't read CSS variables cheaply; keep in sync with --accent-red in App.css
+const ACCENT_RED = '#f22613'
+
 function StickyMatrix() {
   const canvasRef = useRef(null)
   const animFrameRef = useRef(null)
@@ -44,8 +47,8 @@ function StickyMatrix() {
         ctx.font = `${fontSize}px "Courier New", monospace`
         for (let i = 0; i < drops.length; i++) {
           const char = Math.random() > 0.5 ? '1' : '0'
-          ctx.fillStyle = drops[i] % 3 === 0 ? '#ff3333' : '#cc0000'
-          ctx.shadowColor = '#cc0000'
+          ctx.fillStyle = ACCENT_RED
+          ctx.shadowColor = ACCENT_RED
           ctx.shadowBlur = drops[i] % 3 === 0 ? 6 : 0
           ctx.fillText(char, i * fontSize, drops[i] * fontSize)
           if (drops[i] * fontSize > canvas.offsetHeight && Math.random() > 0.975) drops[i] = 0
@@ -88,8 +91,8 @@ function StickyMatrix() {
 
         // Only draw head — skip separate trail draw to halve fillText calls
         // The fade rect handles the trail effect naturally
-        ctx.fillStyle = drops[i] % 3 === 0 ? '#ff3333' : '#cc0000'
-        ctx.shadowColor = '#cc0000'
+        ctx.fillStyle = ACCENT_RED
+        ctx.shadowColor = ACCENT_RED
         ctx.shadowBlur = drops[i] % 3 === 0 ? 6 : 0
         ctx.fillText(char, x, y)
 
@@ -116,9 +119,6 @@ function StickyMatrix() {
   return (
     <div className="sticky-matrix">
       <canvas ref={canvasRef} className="sticky-matrix__canvas" />
-      <div className="sticky-matrix__logo">
-        <img src="/[logo].svg" alt="Jeremy Joseph Pohar Portfolio Logo" />
-      </div>
     </div>
   )
 }

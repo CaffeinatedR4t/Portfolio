@@ -130,7 +130,7 @@ export default function Cursor() {
       ctx.clearRect(0, 0, width, height)
       
       // USER REQUEST: Make the color red again
-      ctx.fillStyle = '#ff0000'
+      ctx.fillStyle = '#f22613'
       
       ctx.beginPath()
 

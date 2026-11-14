@@ -19,24 +19,6 @@
   background: #000000;
 }
 
-/* Logo: dead center on every screen size */
-.sticky-matrix__logo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  pointer-events: none;
-}
-
-.sticky-matrix__logo img {
-  /* clamp: min 120px, scales with viewport, max 320px */
-  height: clamp(120px, 25vw, 320px);
-  width: auto;
-  filter: brightness(0) invert(1) drop-shadow(0 0 40px rgba(204, 0, 0, 0.5));
-  opacity: 0.9;
-}
-
 @media (max-width: 768px) {
   .sticky-matrix { display: none; }
 }

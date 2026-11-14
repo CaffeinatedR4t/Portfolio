@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Footer.css'
 import { FaChevronUp } from 'react-icons/fa'
 import { motion, useScroll, useTransform } from 'framer-motion'
@@ -107,38 +108,10 @@ function Footer() {
     }
   }
 
-  const scrollToSection = (e, sectionId) => {
+  const navigate = useNavigate()
+  const goToPage = (e, path) => {
     e.preventDefault()
-    const targetSection = document.getElementById(sectionId)
-    
-    if (targetSection) {
-      if (window.lenis) {
-        window.lenis.scrollTo(targetSection, {
-          offset: -80,
-          duration: 2,
-          easing: (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
-        })
-      } else {
-        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    }
-  }
-
-  const scrollToContact = (e) => {
-    e.preventDefault()
-    const contactSection = document.getElementById('contact')
-    
-    if (contactSection) {
-      if (window.lenis) {
-        window.lenis.scrollTo(contactSection, {
-          offset: -80,
-          duration: 1,
-          easing: (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
-        })
-      } else {
-        contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    }
+    navigate(path)
   }
 
   return (
@@ -156,15 +129,7 @@ function Footer() {
           viewport={{ once: true, amount: 0.3 }}
         >
           <motion.div className="footer-col" variants={fadeUp}>
-            <div className="footer-logo">
-              <svg width="40" height="40" viewBox="0 0 40 40">
-                <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" 
-                      fontSize="18" fontWeight="bold" fill="currentColor">
-                  JJP
-                </text>
-              </svg>
-              <h3>WORK WITH ME</h3>
-            </div>
+            <h3 className="footer-work-title">WORK WITH ME</h3>
           </motion.div>
 
           <motion.div className="footer-col" variants={fadeUp}>
@@ -187,9 +152,9 @@ function Footer() {
           <motion.div className="footer-col" variants={fadeUp}>
             <h4>OTHER</h4>
             <ul>
-              <li><a href="#projects" onClick={(e) => scrollToSection(e, 'projects')}><BinaryScrambleText text="PROJECTS" /></a></li>
-              <li><a href="#about" onClick={(e) => scrollToSection(e, 'about')}><BinaryScrambleText text="ABOUT" /></a></li>
-              <li><a href="#contact" onClick={(e) => scrollToSection(e, 'contact')}><BinaryScrambleText text="CONTACT" /></a></li>
+              <li><a href="/work" onClick={(e) => goToPage(e, '/work')}><BinaryScrambleText text="PROJECTS" /></a></li>
+              <li><a href="/about" onClick={(e) => goToPage(e, '/about')}><BinaryScrambleText text="ABOUT" /></a></li>
+              <li><a href="/contact" onClick={(e) => goToPage(e, '/contact')}><BinaryScrambleText text="CONTACT" /></a></li>
             </ul>
           </motion.div>
         </motion.div>
@@ -205,9 +170,6 @@ function Footer() {
         <div className="footer-bottom-left">
           <div className="footer-brand"><img src="/[logo].svg" alt="Jeremy Joseph Pohar Portfolio Logo" className="footer-logo-img" /></div>
           <p>All content ©<br />Jeremy Joseph Pohar {currentYear}</p>
-        </div>
-        <div className="footer-bottom-center">
-          <p>Portfolio by Jeremy Joseph Pohar</p>
         </div>
         <button className="back-to-top" onClick={scrollToTop}>
           <FaChevronUp />

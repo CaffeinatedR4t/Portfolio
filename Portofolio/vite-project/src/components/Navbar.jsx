@@ -1,150 +1,105 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import './Navbar.css'
 
-function Navbar({ onAboutClick }) {
-  const [scrolled, setScrolled] = useState(false)
-  const [visible, setVisible] = useState(true)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+const scrollToTop = () => {
+  if (window.lenis) {
+    window.lenis.scrollTo(0, {
+      duration: 1.5,
+      easing: (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
+    })
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
 
-  // Use a ref instead of state for lastScrollY.
-  // State triggers re-render + useEffect cleanup/re-subscribe every scroll tick.
-  // Ref updates silently — the listener is created ONCE and reads the ref each time.
-  const lastScrollYRef = useRef(0)
+// Same path: scroll back to the top. Other path: open that page.
+function useGoTo() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  return (to) => {
+    if (to === pathname) scrollToTop()
+    else navigate(to)
+  }
+}
+
+function Navbar() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const goTo = useGoTo()
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY
+    if (mobileMenuOpen) window.lenis?.stop()
+    else window.lenis?.start()
+  }, [mobileMenuOpen])
 
-      if (currentScrollY > lastScrollYRef.current && currentScrollY > 100) {
-        setVisible(false)
-      } else {
-        setVisible(true)
-      }
-
-      // The user wants the bottom navbar to hide "almost reaching the home section" 
-      // instead of right at the top. We'll use 100% of the viewport height as the threshold.
-      const threshold = window.innerHeight * 1.0;
-      setScrolled(currentScrollY > threshold)
-      lastScrollYRef.current = currentScrollY
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, []) // empty dep array — listener created once, never recreated
-
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen)
-    if (!mobileMenuOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
-  }
-
-  const closeMobileMenu = () => {
+  const handleNav = (to) => {
     setMobileMenuOpen(false)
-    document.body.style.overflow = ''
+    goTo(to)
   }
 
   return (
     <>
-      {/* TOP NAVBAR (Visible only at the top of the page) */}
-      <nav className={`navbar-top ${scrolled ? 'hidden' : ''}`} style={{ mixBlendMode: 'difference' }}>
-        <div className="nav-left">
-          <Logo onClick={closeMobileMenu} />
-        </div>
-
-        <div className="nav-top-links desktop-nav" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
-          <BinaryHoverLink href="#about" text="ABOUT" onClick={() => { closeMobileMenu(); if(onAboutClick) onAboutClick(); }} />
-          <BinaryHoverLink href="#projects" text="WORK" onClick={closeMobileMenu} />
-          <BinaryHoverLink href="#contact" text="CONTACT" onClick={closeMobileMenu} />
-        </div>
-
-        <div
-          className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`}
-          onClick={toggleMobileMenu}
-        >
-          <div className={`hamburger ${mobileMenuOpen ? 'open' : ''}`}>
-            <span></span>
-            <span></span>
-          </div>
-        </div>
-      </nav>
-
-      {/* BOTTOM FLOATING NAVBAR (Visible when scrolling) */}
-      <nav
-        className={`navbar-bottom ${!scrolled ? 'hidden' : ''} ${visible ? '' : 'hidden-scroll-down'}`}
-        style={{ mixBlendMode: 'difference' }}
-      >
+      {/* BOTTOM DOCK — always visible */}
+      <nav className="navbar-bottom" style={{ mixBlendMode: 'difference' }}>
         <div className="desktop-nav" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.5rem' }}>
           <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-            <BinaryHoverLink href="#home" text="HOME" onClick={closeMobileMenu} />
-            <BinaryHoverLink href="#about" text="ABOUT" onClick={() => { closeMobileMenu(); if(onAboutClick) onAboutClick(); }} />
+            <BinaryHoverLink to="/" text="HOME" onNavigate={handleNav} />
+            <BinaryHoverLink to="/work" text="WORK" onNavigate={handleNav} />
           </div>
-          
+
           <div style={{ margin: '0 0.5rem', display: 'flex', alignItems: 'center' }}>
-            <Logo onClick={closeMobileMenu} />
+            <Logo onNavigate={handleNav} />
           </div>
 
           <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-            <BinaryHoverLink href="#projects" text="WORK" onClick={closeMobileMenu} />
-            <BinaryHoverLink href="#contact" text="CONTACT" onClick={closeMobileMenu} />
+            <BinaryHoverLink to="/about" text="ABOUT" onNavigate={handleNav} />
+            <BinaryHoverLink to="/contact" text="CONTACT" onNavigate={handleNav} />
           </div>
         </div>
 
         <div className="mobile-only-logo" style={{ display: 'none' }}>
-           <Logo onClick={closeMobileMenu} />
+          <Logo onNavigate={handleNav} />
         </div>
 
-        <div
+        <button
           className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`}
-          onClick={toggleMobileMenu}
+          onClick={() => setMobileMenuOpen(open => !open)}
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileMenuOpen}
         >
           <div className={`hamburger ${mobileMenuOpen ? 'open' : ''}`}>
             <span></span>
             <span></span>
           </div>
-        </div>
+        </button>
       </nav>
 
       <div className={`mobile-menu-overlay ${mobileMenuOpen ? 'active' : ''}`}>
         <div className="mobile-menu-content">
-          <MobileNavLink href="#home" text="HOME" onClick={closeMobileMenu} />
-          <MobileNavLink href="#about" text="ABOUT" onClick={() => { closeMobileMenu(); if(onAboutClick) onAboutClick(); }} />
-          <MobileNavLink href="#projects" text="WORK" onClick={closeMobileMenu} />
-          <MobileNavLink href="#contact" text="CONTACT" onClick={closeMobileMenu} />
+          <MobileNavLink to="/" text="HOME" onNavigate={handleNav} />
+          <MobileNavLink to="/work" text="WORK" onNavigate={handleNav} />
+          <MobileNavLink to="/about" text="ABOUT" onNavigate={handleNav} />
+          <MobileNavLink to="/contact" text="CONTACT" onNavigate={handleNav} />
         </div>
       </div>
     </>
   )
 }
 
-function Logo({ onClick }) {
+function Logo({ onNavigate }) {
   const handleClick = (e) => {
     e.preventDefault()
-    const homeSection = document.getElementById('home')
-    if (homeSection) {
-      if (window.lenis) {
-        window.lenis.scrollTo(homeSection, {
-          offset: 0,
-          duration: 1.5,
-          easing: (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
-        })
-      } else {
-        homeSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    }
-    if (onClick) onClick()
+    onNavigate('/')
   }
 
   return (
-    <a href="#home" className="nav-logo" onClick={handleClick}>
+    <a href="/" className="nav-logo" onClick={handleClick}>
       <img src="/[logo].svg" alt="Jeremy Joseph Pohar Portfolio Logo" className="logo-image" />
     </a>
   )
 }
 
-function BinaryHoverLink({ href, text, onClick }) {
+function BinaryHoverLink({ to, text, onNavigate }) {
   const [displayText, setDisplayText] = useState(text)
   const [isHovering, setIsHovering] = useState(false)
   const characters = '01'
@@ -191,30 +146,12 @@ function BinaryHoverLink({ href, text, onClick }) {
 
   const handleClick = (e) => {
     e.preventDefault()
-    
-    if (href === '#about') {
-      if (onClick) onClick()
-      return
-    }
-
-    const targetElement = document.getElementById(href.replace('#', ''))
-    if (targetElement) {
-      if (window.lenis) {
-        window.lenis.scrollTo(targetElement, {
-          offset: -80,
-          duration: 2.5,
-          easing: (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
-        })
-      } else {
-        targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    }
-    if (onClick) onClick()
+    onNavigate(to)
   }
 
   return (
     <a
-      href={href}
+      href={to}
       className="nav-link"
       onClick={handleClick}
       onMouseEnter={() => setIsHovering(true)}
@@ -230,32 +167,14 @@ function BinaryHoverLink({ href, text, onClick }) {
   )
 }
 
-function MobileNavLink({ href, text, onClick }) {
+function MobileNavLink({ to, text, onNavigate }) {
   const handleClick = (e) => {
     e.preventDefault()
-
-    if (href === '#about') {
-      if (onClick) onClick()
-      return
-    }
-
-    const targetElement = document.getElementById(href.replace('#', ''))
-    if (targetElement) {
-      if (window.lenis) {
-        window.lenis.scrollTo(targetElement, {
-          offset: -80,
-          duration: 2.5,
-          easing: (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
-        })
-      } else {
-        targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    }
-    if (onClick) onClick()
+    onNavigate(to)
   }
 
   return (
-    <a href={href} className="lamalama-mobile-link" onClick={handleClick}>
+    <a href={to} className="lamalama-mobile-link" onClick={handleClick}>
       <div className="lamalama-link-inner">
         <span className="lamalama-link-text">{text}</span>
       </div>
