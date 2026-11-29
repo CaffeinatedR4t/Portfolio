@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import './Cursor.css'
+import { componentUtilities } from '../styles/componentUtilities.js'
 
 export default function Cursor() {
   const canvasRef = useRef(null)
@@ -11,7 +11,7 @@ export default function Cursor() {
 
     let width = window.innerWidth
     let height = window.innerHeight
-    
+
     // Dot size / grid resolution
     const gridSize = 13 // Increased significantly to spread out the dot density
 
@@ -26,13 +26,13 @@ export default function Cursor() {
       canvas.style.height = `${height}px`
       ctx.scale(dpr, dpr)
     }
-    
+
     window.addEventListener('resize', resize)
     resize()
 
     const mouse = { x: width / 2, y: height / 2, hover: 0 }
     const lastMouse = { x: width / 2, y: height / 2 }
-    
+
     let isMoving = false
     let moveTimeout
 
@@ -49,18 +49,18 @@ export default function Cursor() {
         for (let r = startRow; r <= endRow; r++) {
           const x = c * gridSize
           const y = r * gridSize
-          
+
           // Center of this cell
           const cellCx = x + gridSize / 2
           const cellCy = y + gridSize / 2
-          
+
           const dist = Math.hypot(cellCx - cx, cellCy - cy)
           if (dist < radius) {
             const key = `${c},${r}`
-            
+
             // Add random noise to the life so they pop out/dissolve randomly as they fade
             const initialLife = 1.0 + Math.random() * 0.8
-            
+
             // Calculate normalized distance from the center (0 = center, 1 = edge)
             const normalizedDist = dist / radius
 
@@ -77,10 +77,10 @@ export default function Cursor() {
     const onMouseMove = (e) => {
       isMoving = true
       clearTimeout(moveTimeout)
-      moveTimeout = setTimeout(() => { 
+      moveTimeout = setTimeout(() => {
         isMoving = false
         // Removed activeCells.clear() so it smoothly fades out instead of instantly vanishing!
-      }, 50) 
+      }, 50)
 
       lastMouse.x = mouse.x
       lastMouse.y = mouse.y
@@ -101,7 +101,7 @@ export default function Cursor() {
     window.addEventListener('mouseover', onMouseOver)
     window.addEventListener('mouseout', onMouseOut)
 
-    let currentHover = 0
+
     let animationFrameId;
 
     const lerp = (start, end, t) => start * (1 - t) + end * t
@@ -112,40 +112,40 @@ export default function Cursor() {
       if (isMoving && mouse.hover === 0) {
         const dist = Math.hypot(mouse.x - lastMouse.x, mouse.y - lastMouse.y)
         const steps = Math.max(1, Math.floor(dist / (gridSize / 2)))
-        
+
         const currentRadius = 35 // Locked radius, no longer expands on hover!
 
         for (let i = 0; i <= steps; i++) {
           const t = steps === 0 ? 1 : i / steps
           const px = lerp(lastMouse.x, mouse.x, t)
           const py = lerp(lastMouse.y, mouse.y, t)
-          
+
           addCellsInRadius(px, py, currentRadius)
         }
-        
+
         lastMouse.x = mouse.x
         lastMouse.y = mouse.y
       }
 
       ctx.clearRect(0, 0, width, height)
-      
+
       // USER REQUEST: Make the color red again
       ctx.fillStyle = '#f22613'
-      
+
       ctx.beginPath()
 
-      const dotSize = 2.5 
+      const dotSize = 2.5
       const halfGrid = gridSize / 2
 
       for (const [key, cell] of activeCells.entries()) {
-        cell.life -= 0.08 
-        
+        cell.life -= 0.08
+
         if (cell.life <= 0.01) {
           activeCells.delete(key)
         } else {
           // WATER TRAIL TRICK: Only draw the dot if its life is greater than its distance from the center.
           if (cell.life > cell.normalizedDist) {
-            
+
             // LAYER 1: The sparse outer halo grid
             ctx.rect(
               cell.x + (gridSize - dotSize) / 2,
@@ -185,7 +185,7 @@ export default function Cursor() {
           }
         }
       }
-      
+
       ctx.fill()
 
       animationFrameId = requestAnimationFrame(render)
@@ -206,9 +206,9 @@ export default function Cursor() {
   if (typeof window !== 'undefined' && window.innerWidth <= 768) return null
 
   return (
-    <canvas 
-      ref={canvasRef} 
-      className="webgl-cursor-wrapper"
+    <canvas
+      ref={canvasRef}
+      className={componentUtilities.Cursor + " fixed inset-0 h-screen w-screen pointer-events-none z-[999999] mix-blend-difference"}
     />
   )
 }

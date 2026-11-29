@@ -2,7 +2,8 @@
 
 Main section headings use Akira Expanded. The About role line, project titles
 (including project modals), footer column labels, and regular site text use
-JetBrains Mono. The ASCII hero and canvas effects retain their existing fonts.
+JetBrains Mono. The ASCII hero retains its existing font. The footer's binary
+ASCII hands use IBM Plex Mono Regular as a separate artwork font.
 
 ## Akira Expanded
 
@@ -25,3 +26,12 @@ JetBrains Mono. The ASCII hero and canvas effects retain their existing fonts.
   `jetbrains-mono/OFL.txt`.
 
 Downloaded and license files checked on 2026-11-14.
+
+## IBM Plex Mono — binary hand artwork
+
+- Source: https://github.com/IBM/plex/tree/master/packages/plex-mono
+- File: `ibm-plex-mono/IBMPlexMono-Regular.woff2`, unmodified Regular 400.
+- License: SIL Open Font License 1.1, copyright IBM Corp.; retained in
+  `ibm-plex-mono/LICENSE.txt`. Downloaded 2026-11-21.
+- Loaded for the footer's `0` / `1` glyph atlas only. The website's regular
+  text remains JetBrains Mono and its headings remain Akira Expanded.

@@ -1,12 +1,10 @@
-import './PlaceholderPage.css'
-
-function PlaceholderPage({ title }) {
-  return (
-    <section className="placeholder-page">
+import { componentUtilities } from "../styles/componentUtilities.js";
+function PlaceholderPage({
+  title
+}) {
+  return <div className={componentUtilities.PlaceholderPage}>{<section className="placeholder-page">
       <h1 className="section-title">{title}</h1>
       <p className="section-subtitle">Coming soon</p>
-    </section>
-  )
+    </section>}</div>;
 }
-
-export default PlaceholderPage
+export default PlaceholderPage;

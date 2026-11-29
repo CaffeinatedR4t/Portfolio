@@ -43,7 +43,7 @@ void main() {
 }`
 
 function createPostProcessor(canvas) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false })
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' })
   if (!gl) return null
   const shaders = []
   let program

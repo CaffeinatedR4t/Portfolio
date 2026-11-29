@@ -7,12 +7,16 @@ import Home from './components/Home'
 import About from './components/About'
 import Projects from './components/Projects'
 import Certifications from './components/Certifications'
-import Footer from './components/Footer'
-import StickyMatrix from './components/StickyMatrix'
+import SiteFooter from './components/SiteFooter'
 import DotGrid from './components/DotGrid'
 import PlaceholderPage from './pages/PlaceholderPage'
-import ProjectPlaceholderPage from './pages/ProjectPlaceholderPage'
-import './App.css'
+import AboutPage from './pages/AboutPage'
+import ContactPage from './pages/ContactPage'
+import ProjectDetailPage from './pages/ProjectDetailPage'
+import HomeCrtPage from './pages/HomeCrtPage'
+import WorkPage from './pages/WorkPage'
+import { PageTransitionProvider } from './components/PageTransition'
+import { siteLayout, soundButton } from './styles/layout.js'
 
 // Hidden from the homepage but kept for reuse: ScrollReveal, Services, FAQ, Contact,
 // AboutModal, and CertificationsStickyList (in About.jsx).
@@ -24,14 +28,7 @@ function HomePage() {
       <About />
       <Projects />
       <Certifications />
-
-      <div className="footer-sticky-wrapper">
-        <Footer />
-      </div>
-
-      <div className="matrix-reveal-spacer" aria-hidden="true" />
-
-      <StickyMatrix />
+      <SiteFooter overlap />
     </>
   )
 }
@@ -175,8 +172,6 @@ function App() {
 
     audio.volume = 0.2; // Set a reasonable background volume
     
-    const originalTitle = "Jeremy Joseph Pohar - Portfolio"; // or we could read it once, but hardcoding or reading is fine. Let's read it:
-    // Wait, reading it inside useEffect is safer:
     
     let titleInterval;
 
@@ -220,33 +215,40 @@ function App() {
     };
   }, [isMuted]);
 
+  const isHomeContent = window.parent !== window && new URLSearchParams(window.location.search).get('crt-source') === '1'
+
   return (
-    <div className="App" style={{ background: '#000000' }}>
-      <DotGrid />
-      <audio
-        ref={bgMusicRef}
-        src="/audio/ytmp3free.cc_the-formula-youtubemp3free.org.mp3"
-        loop
-      />
-      <Navbar />
+    <div className={`App ${siteLayout}`}>
+      <PageTransitionProvider>
+        {!isHomeContent && <>
+          <DotGrid />
+          <audio
+          ref={bgMusicRef}
+          src="/audio/ytmp3free.cc_the-formula-youtubemp3free.org.mp3"
+          loop
+          />
+          <Navbar />
+        </>}
 
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/work" element={<PlaceholderPage title="WORK" />} />
-        <Route path="/work/:projectSlug" element={<ProjectPlaceholderPage />} />
-        <Route path="/about" element={<PlaceholderPage title="ABOUT" />} />
-        <Route path="/contact" element={<PlaceholderPage title="CONTACT" />} />
-        <Route path="*" element={<PlaceholderPage title="404" />} />
-      </Routes>
+        <Routes>
+          <Route path="/" element={isHomeContent ? <HomePage /> : <HomeCrtPage />} />
+          <Route path="/test" element={<ProjectDetailPage />} />
+          <Route path="/work" element={<WorkPage />} />
+          <Route path="/work/:projectSlug" element={<ProjectDetailPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<PlaceholderPage title="404" />} />
+        </Routes>
 
-      <button
-        className="mute-btn"
-        onClick={() => setIsMuted(prev => !prev)}
-        aria-label="Toggle Sound"
-        title={isMuted ? 'Unmute' : 'Mute'}
-      >
-        {isMuted ? <FaVolumeMute /> : <FaVolumeUp />}
-      </button>
+        {!isHomeContent && <button
+          className={`mute-btn ${soundButton}`}
+          onClick={() => setIsMuted(prev => !prev)}
+          aria-label="Toggle Sound"
+          title={isMuted ? 'Unmute' : 'Mute'}
+        >
+          {isMuted ? <FaVolumeMute /> : <FaVolumeUp />}
+        </button>}
+      </PageTransitionProvider>
     </div>
   )
 }

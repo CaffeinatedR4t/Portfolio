@@ -1,85 +1,57 @@
-# Queued update: section visibility, Works spacing, and Tailwind migration
+# Queued updates
 
-Status: QUEUED by user on 2026-11-14. Diagnosis completed; implementation has
-not started. No production styles or component code were changed during the
-diagnostic experiment.
+## Binary ASCII footer hands — IMPLEMENTED (2026-11-21)
 
-## Confirmed cause of the disappearing Works section
+Replaced the falling matrix rain with two animated hand silhouettes formed
+only from 0/1 glyphs. Latest user revisions take precedence over the original
+30vh direction: the reveal is now 40vh, with hands extending in from both
+viewport edges, vertically centered, and deliberately cropped. Each hand is
+56% of the viewport width; there is no height-fitting scale cap that could
+shrink the wrists inward on short, wide displays.
 
-Reproduced on the user's local URL, http://localhost:5173/, with a 1536x714
-CSS-pixel viewport at device pixel ratio 1.25.
+The artwork uses self-hosted IBM Plex Mono Regular 400 (OFL license retained),
+black, #F22613, and #EC243C. Body text stays JetBrains Mono, section headings
+stay Akira Expanded, and the hero ASCII font/animation are untouched.
 
-- `Home.jsx` keeps `.home-backdrop` visible while scroll is below `2 * innerHeight`.
-- The backdrop is fixed across the entire viewport, opaque black, with z-index 9.
-- About uses z-index 20, so it remains visible above the backdrop.
-- Works uses z-index 5, so the backdrop covers Works even when its heading and
-  first image are already inside the viewport.
-- At scroll 1388, the hide threshold was 1428. The Works heading was present at
-  viewport y=468.4 with opacity 1, but was covered by the backdrop.
-- Setting only the backdrop's display to none in the test browser made Works
-  visible at the exact same scroll position, without moving or modifying it.
+The renderer uploads the hand-mask sheet and binary glyph atlas once, then
+uses high-performance WebGL2 for reaching, breathing, pose blending, subtle
+row glitches, and a cursor lens. NVIDIA MX350 rendering was verified. Drawing
+pauses when the reveal is offscreen or the tab is hidden. Reduced motion uses
+a still pose. A canvas fallback renders the same binary composition when
+WebGL is unavailable; source pixels are read once, not every animation frame.
 
-This explains the apparent sudden reappearance after a small additional scroll.
-The reproduction is a layer-order defect, not missing project data, routing,
-loading, or a need to increase the reveal opacity.
+The reveal observation controls visibility above the hero layer and below
+the footer, so the decoration cannot cover the hero. Existing mobile hiding
+is retained with no empty mobile reveal spacer. WebGL context loss/recovery,
+offscreen pausing, cursor response, fallback pixels, responsive 40vh sizing,
+and the font load were checked in agent-browser. All 36 project tests passed;
+focused hand tests and lint were rechecked after the full-bleed sizing fix.
 
-## Section-by-section implications
+The hand-mask asset's source is recorded beside it in
+`public/images/binary-hands/SOURCE.txt`.
 
-- Hero: fixed full-viewport section plus a separate fixed black backdrop;
-  visibility is controlled by hard-coded viewport multiples rather than the
-  real bounds of the hero's scene. The intentional 70% ASCII display scale stays.
-- About: its higher z-index protects it from the backdrop, masking the defect.
-  Its expandable tech stack also changes later sections' actual positions.
-- Works: confirmed victim of the hero backdrop. It also uses full-viewport
-  sticky wrappers plus 120-220px row gaps, making the distance between images
-  unnecessarily large. Panel names are inside transformed cards and currently
-  have no reserved clearance from the fixed bottom dock.
-- Certifications: also z-index 5 and therefore vulnerable if the backdrop is
-  active over its position; not reproduced as missing during this experiment.
-  Its active-card expansion intentionally hides inactive card details and is
-  separate from whole-section occlusion.
-- Footer: z-index 10 is above the backdrop. Its viewport-triggered text reveals
-  are independent animations and must be checked after the structural change.
-- Matrix: intentionally behind content at z-index 1. Mobile currently hides the
-  matrix but retains the 30vh reveal spacer, so a blank mobile tail is a separate
-  issue to handle during the migration.
+## Works reference motion and hover names — IMPLEMENTED (2026-11-18)
 
-## User-requested implementation queue
+User approved implementation after analysis and planning.
+Match Turugshan's per-card scroll distances, target-based scale/translation,
+and pointer-following hover project names, including EcoSort. Confirmed gaps:
+140px desktop / 240px mobile on the reference versus 0px locally. The current
+fixed project name hides when All Works enters and is not a hover label.
 
-1. Migrate component styling from standalone CSS to Tailwind utilities and remove
-   normal component CSS files. Keep only the minimal Tailwind entry/theme/font
-   declarations required to load Tailwind and the two self-hosted fonts.
-2. Make the migration structural: isolate the hero/background effect from the
-   normal content and give subsequent sections a predictable foreground layer.
-   Remove the global viewport-covering backdrop that survives into later
-   sections, or constrain it to the hero scene. Do not patch this with an
-   ever-increasing series of section z-index values.
-3. Preserve the hero font, its 70% centered size, ASCII entrance/reverse/name
-   sequence, red grid and moving background, and existing scroll animation.
-4. Reduce Works travel distance by sizing sticky slots around the actual media
-   and using a smaller inter-panel gap; recompute scroll progress from the new
-   measured stride. Preserve the stacking/scale effect and the transparent
-   sticky WORKS title that sits behind the pictures.
-5. Keep each project name centered at the bottom but above the fixed navbar,
-   including its bottom offset, actual height, and an explicit clearance gap.
-   Use the same layout tokens for the dock and labels so desktop/mobile agree.
-   Account for transforms so shrinking a card cannot push its label under the
-   dock. Keep only the names on cards, with no numbers, dates, tags, descriptions,
-   red accents, or card buttons.
-6. Preserve order: Gridism, Sonority Music Studio, Persil, EcoSort. Retain all
-   archive records and the reusable hidden sections. Keep the All Works link and
-   project routes; detailed project page designs remain pending from the user.
+Full analysis, measured differences, implementation sequence, and acceptance
+checks: [Works reference plan](2026-11-18-works-reference-plan.md).
 
-## Verification required
+The shared stack exit, measured slot gaps, reference target/spring motion, and
+hover names for all four projects are implemented. Labels use JetBrains Mono;
+headings retain Akira Expanded. Mobile names remain visible on the cards.
 
-- Regression at the reproduced scroll position before and after the old 2vh
-  threshold; sections must remain visible in both cases.
-- Slow forward/reverse scrolling through every section boundary, then fast
-  scrolling and route back-navigation.
-- Desktop, mobile portrait/landscape, browser zoom, and dynamic font loading.
-- Tech-stack expand/collapse must not invalidate measured sticky positions.
-- Visible name placement above the dock throughout the overlap sequence.
-- Reduced-motion behavior, footer reveal, and mobile matrix/spacer behavior.
-- Existing data/timing tests, focused lint, and production build.
+## Hero → About overlapping animation — IMPLEMENTED (2026-11-14)
 
-All diagnostic browser sessions were closed after inspection.
+### Behavior
+1. Hero shrinks on a solid black backdrop (backdrop does not scale).
+2. **About (`z-20`) slides up over the hero (`z-10`)** — About overlaps/covers the hero.
+3. Hero card finishes sliding up underneath as About takes the viewport.
+4. Backdrop fades after About has overlapped so the matrix/footer are not blocked.
+
+### Layers
+- Backdrop `z-9` → Hero `z-10` → About / Works / Certs / Footer `z-20`

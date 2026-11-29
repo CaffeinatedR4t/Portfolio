@@ -1,72 +1,66 @@
-import { useState, useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import './Navbar.css'
-
-const scrollToTop = () => {
-  if (window.lenis) {
-    window.lenis.scrollTo(0, {
-      duration: 1.5,
-      easing: (t) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
-    })
-  } else {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-}
-
-// Same path: scroll back to the top. Other path: open that page.
-function useGoTo() {
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
-  return (to) => {
-    if (to === pathname) scrollToTop()
-    else navigate(to)
-  }
-}
+import { componentUtilities } from "../styles/componentUtilities.js";
+import { useState, useEffect, useRef } from 'react';
+import { mountAsciiBracketSpinner, registerLogoClick, setSpinnerSpeed } from '../lib/asciiBracketSpinner.js';
+import { usePageTransition } from '../lib/pageTransitionContext.js';
+import { scrambleText } from '../lib/workConstellation.js';
 
 function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const goTo = useGoTo()
-
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { goTo, active } = usePageTransition();
   useEffect(() => {
-    if (mobileMenuOpen) window.lenis?.stop()
-    else window.lenis?.start()
-  }, [mobileMenuOpen])
-
-  const handleNav = (to) => {
-    setMobileMenuOpen(false)
-    goTo(to)
-  }
-
-  return (
-    <>
+    if (active) return;
+    if (mobileMenuOpen) window.lenis?.stop();else window.lenis?.start();
+  }, [mobileMenuOpen, active]);
+  const handleNav = to => {
+    setMobileMenuOpen(false);
+    goTo(to);
+  };
+  return <div className={componentUtilities.Navbar}>{<>
       {/* BOTTOM DOCK — always visible */}
-      <nav className="navbar-bottom" style={{ mixBlendMode: 'difference' }}>
-        <div className="desktop-nav" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.5rem' }}>
-          <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-            <BinaryHoverLink to="/" text="HOME" onNavigate={handleNav} />
-            <BinaryHoverLink to="/work" text="WORK" onNavigate={handleNav} />
+      <nav className="navbar-bottom" style={{
+        mixBlendMode: 'difference'
+      }}>
+        <div className="desktop-nav" style={{
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: '1.5rem'
+        }}>
+          <div style={{
+            display: 'flex',
+            gap: '1.5rem',
+            alignItems: 'center'
+          }}>
+            <ScrambleHoverLink to="/" text="HOME" onNavigate={handleNav} />
+            <ScrambleHoverLink to="/work" text="WORK" onNavigate={handleNav} />
           </div>
 
-          <div style={{ margin: '0 0.5rem', display: 'flex', alignItems: 'center' }}>
+          <div style={{
+            margin: '0 0.5rem',
+            display: 'flex',
+            alignItems: 'center'
+          }}>
             <Logo onNavigate={handleNav} />
           </div>
 
-          <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-            <BinaryHoverLink to="/about" text="ABOUT" onNavigate={handleNav} />
-            <BinaryHoverLink to="/contact" text="CONTACT" onNavigate={handleNav} />
+          <div style={{
+            display: 'flex',
+            gap: '1.5rem',
+            alignItems: 'center'
+          }}>
+            <ScrambleHoverLink to="/about" text="ABOUT" onNavigate={handleNav} />
+            <ScrambleHoverLink to="/contact" text="CONTACT" onNavigate={handleNav} />
           </div>
         </div>
 
-        <div className="mobile-only-logo" style={{ display: 'none' }}>
+        <div className="mobile-only-logo" style={{
+          display: 'none'
+        }}>
           <Logo onNavigate={handleNav} />
         </div>
 
-        <button
-          className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`}
-          onClick={() => setMobileMenuOpen(open => !open)}
-          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={mobileMenuOpen}
-        >
+        <button className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`} onClick={() => setMobileMenuOpen(open => !open)} aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen}>
           <div className={`hamburger ${mobileMenuOpen ? 'open' : ''}`}>
             <span></span>
             <span></span>
@@ -82,104 +76,70 @@ function Navbar() {
           <MobileNavLink to="/contact" text="CONTACT" onNavigate={handleNav} />
         </div>
       </div>
-    </>
-  )
+    </>}</div>;
 }
-
-function Logo({ onNavigate }) {
-  const handleClick = (e) => {
-    e.preventDefault()
-    onNavigate('/')
-  }
-
-  return (
-    <a href="/" className="nav-logo" onClick={handleClick}>
-      <img src="/[logo].svg" alt="Jeremy Joseph Pohar Portfolio Logo" className="logo-image" />
-    </a>
-  )
+function Logo({
+  onNavigate
+}) {
+  const preRef = useRef(null);
+  useEffect(() => mountAsciiBracketSpinner(preRef.current), []);
+  const handleClick = e => {
+    e.preventDefault();
+    if (registerLogoClick()) setSpinnerSpeed(4);
+    onNavigate('/');
+  };
+  return <a href="/" className="nav-logo" onClick={handleClick} aria-label="Home">
+      <span className="logo-ascii-wrap">
+        <pre ref={preRef} className="logo-ascii" aria-hidden="true" />
+      </span>
+    </a>;
 }
-
-function BinaryHoverLink({ to, text, onNavigate }) {
-  const [displayText, setDisplayText] = useState(text)
-  const [isHovering, setIsHovering] = useState(false)
-  const characters = '01'
-
-  useEffect(() => {
-    if (!isHovering) {
-      setDisplayText(text)
-      return
-    }
-
-    let iteration = 0
-    const maxIteration = text.length - 1
-    
-    // Sync with CSS transition-duration (0.35s = 350ms)
-    const duration = 350 
-    const intervalTime = 25
-    const totalTicks = duration / intervalTime
-    const increment = maxIteration / totalTicks
-    
-    const interval = setInterval(() => {
-      setDisplayText(
-        text.split('').map((char, index) => {
-          if (char === ' ') return ' '
-          if (index <= iteration) {
-            return text[index]
-          }
-          return characters[Math.floor(Math.random() * characters.length)]
-        }).join('')
-      )
-      
-      if (iteration >= maxIteration) {
-        clearInterval(interval)
-        setDisplayText(text) // Ensure final state is perfect
-      }
-      
-      iteration += increment
-    }, intervalTime)
-
-    return () => {
-      clearInterval(interval)
-      setDisplayText(text)
-    }
-  }, [isHovering, text])
-
-  const handleClick = (e) => {
-    e.preventDefault()
-    onNavigate(to)
-  }
-
-  return (
-    <a
-      href={to}
-      className="nav-link"
-      onClick={handleClick}
-      onMouseEnter={() => setIsHovering(true)}
-      onMouseLeave={() => setIsHovering(false)}
-    >
+function ScrambleHoverLink({
+  to,
+  text,
+  onNavigate
+}) {
+  const [displayText, setDisplayText] = useState(text);
+  const timeoutsRef = useRef([]);
+  const clearScramble = () => timeoutsRef.current.forEach(clearTimeout);
+  useEffect(() => clearScramble, []);
+  const handleMouseEnter = () => {
+    clearScramble();
+    timeoutsRef.current = scrambleText(text, text, setDisplayText);
+  };
+  const handleClick = e => {
+    e.preventDefault();
+    onNavigate(to);
+  };
+  return <a href={to} className="nav-link" onClick={handleClick} onMouseEnter={handleMouseEnter}>
       {/* Invisible original text locks the width to prevent X-axis shifting */}
-      <span style={{ visibility: 'hidden' }}>{text}</span>
+      <span style={{
+      visibility: 'hidden'
+    }}>{text}</span>
       {/* Absolutely positioned scrambled text */}
-      <span style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center' }}>
+      <span style={{
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      textAlign: 'center'
+    }}>
         {displayText}
       </span>
-    </a>
-  )
+    </a>;
 }
-
-function MobileNavLink({ to, text, onNavigate }) {
-  const handleClick = (e) => {
-    e.preventDefault()
-    onNavigate(to)
-  }
-
-  return (
-    <a href={to} className="lamalama-mobile-link" onClick={handleClick}>
+function MobileNavLink({
+  to,
+  text,
+  onNavigate
+}) {
+  const handleClick = e => {
+    e.preventDefault();
+    onNavigate(to);
+  };
+  return <a href={to} className="lamalama-mobile-link" onClick={handleClick}>
       <div className="lamalama-link-inner">
         <span className="lamalama-link-text">{text}</span>
       </div>
-    </a>
-  )
+    </a>;
 }
-
-export default Navbar
+export default Navbar;

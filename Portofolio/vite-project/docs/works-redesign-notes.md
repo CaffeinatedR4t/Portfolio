@@ -1,9 +1,9 @@
 # Works redesign: agreed direction and inspected references
 
 Recorded 2026-11-14. The homepage redesign is implemented with sticky project
-panels, progressive scale/translation, a sticky centered heading, and All Works.
-The previous directory component and stylesheet are retained as
-`ProjectDirectory.jsx` and `ProjectDirectory.css`; the full archive is in
+panels, progressive scaling, a sticky centered heading, and All Works.
+The previous directory component is retained as `ProjectDirectory.jsx`, with
+its styling migrated to Tailwind in `src/styles/componentUtilities.js`; the full archive is in
 `src/data/projects.js`.
 
 ## Homepage selection
@@ -21,12 +21,24 @@ open their own portfolio pages; the user will supply those page designs later.
 
 The centered WORKS heading is sticky with a transparent background and sits
 behind the project panels so pictures can overlap the text as they stack.
-Panels show only the project name, centered near the bottom: no descriptions,
+The hovered project name follows the pointer in a white pill, including EcoSort
+when All Works is visible. Mobile names appear on the cards. Panels show no descriptions,
 tags, dates, numbering, card buttons, or red accents. Desktop media uses 16:9
-proportions at up to 1352px wide; mobile uses the portrait proportions measured
+proportions at up to 1352px wide, capped to fit the inset stack in the viewport; mobile uses the portrait proportions measured
 from the live reference. Retain the portfolio's
 Akira Expanded section heading, JetBrains Mono project text, and existing brand
 colors. These styles are not taken from the reference site's typography.
+
+## Current viewport containment
+
+Sticky slots use 0/20/40/60px top steps and one viewport of height, plus the
+measured 140px desktop / 240px mobile gaps. Cards use center-origin scale and
+upward translation with the reference's spring settings. A 517px trailing
+grid child holds the final card before the entire stack exits upward together.
+EcoSort is centered with object-contain and padding; other previews retain
+cover cropping. Desktop names appear in a pointer-following white pill using
+JetBrains Mono; mobile names remain on each card. See the implemented
+[reference plan](2026-11-18-works-reference-plan.md) for targets and verification.
 
 ## Scroll reference
 

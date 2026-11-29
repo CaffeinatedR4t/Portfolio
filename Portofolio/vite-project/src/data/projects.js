@@ -62,25 +62,6 @@ export const projects = [
     "slug": "ecosort"
   },
   {
-    "id": 4,
-    "number": "04",
-    "title": "Personal Portfolio Website",
-    "description": "A modern, interactive portfolio website built with React and Vite, featuring smooth animations with Lenis scroll, custom cursor effects, and a sleek dark theme.",
-    "tags": [
-      "React",
-      "Vite",
-      "JavaScript",
-      "Node.js",
-      "CSS3"
-    ],
-    "image": "/images/webview.webp",
-    "date": "Jan 2025",
-    "role": "Full-Stack Developer & Designer",
-    "github": "https://github.com/CaffeinatedR4t/Portofolio",
-    "fullDescription": "A modern, interactive portfolio website built with React and Vite, featuring smooth animations with Lenis scroll, custom cursor effects, and a sleek dark theme. Showcases my projects, skills, certifications, and professional experience with an engaging user interface. Fully responsive design with optimized performance and SEO.",
-    "slug": "personal-portfolio"
-  },
-  {
     "id": 5,
     "number": "05",
     "title": "XSS Mitigation Framework",
@@ -187,11 +168,11 @@ export const projects = [
       "Supabase",
       "CMS"
     ],
-    "image": "/images/sonority-music-studio.png",
+    "image": "/images/YTMZm6POC0hhp9b7BKyULLcMkhg.avif",
     "external": "https://sonoritymusic.net/",
     "fullDescription": "A Next.js and TypeScript website for Sonority Music Studio, covering studio information, piano and music theory programs, enrollment, and blog content. The integrated CMS supports editorial workflows, media management, and authenticated administration, with a separate Go backend, PostgreSQL, and Supabase authentication and storage."
   }
-].map(project => ({ ...project, path: `/work/${project.slug}` }))
+].map((project, index) => ({ ...project, number: String(index + 1).padStart(2, '0'), path: `/work/${project.slug}` }))
 
 export const homepageProjects = [
   'gridism', 'sonority-music-studio', 'persil', 'ecosort',

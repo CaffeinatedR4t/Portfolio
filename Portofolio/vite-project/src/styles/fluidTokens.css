@@ -1,0 +1,68 @@
+/*
+  Fluid token system
+  Reference: 1920×1080 @ 125% Windows zoom → 1536×864 CSS px (scale 1).
+  Scales below 1K and up through 2K / 3K / 4K (360 → 3840).
+*/
+
+:root {
+  --fluid-ref: 1536;
+  --fluid-min-vp: 360;
+  --fluid-max-vp: 3840;
+  --fluid: clamp(0.234375, calc(100vw / 1536px), 2.5);
+
+  /* Type — exact at 1536; readable floor below 1K; grows to 4K */
+  --text-2xs: clamp(8px, 0.520833vw, 20px);            /* 8 */
+  --text-xs: clamp(9px, 0.651042vw, 25px);              /* 10 */
+  --text-sm: clamp(10px, 0.78125vw, 30px);              /* 12 */
+  --text-md: clamp(11px, 0.911458vw, 35px);             /* 14 */
+  --text-base: clamp(12px, 1.041667vw, 40px);           /* 16 */
+  --text-lg: clamp(13px, 1.171875vw, 45px);             /* 18 */
+  --text-xl: clamp(14px, 1.367188vw, 52.5px);           /* 21 */
+  --text-2xl: clamp(16px, 1.822917vw, 70px);            /* 28 */
+  --text-3xl: clamp(18px, 2.083333vw, 80px);            /* 32 */
+  --text-display: clamp(24px, 3.125vw, 120px);          /* 48 */
+  --text-hero: clamp(28px, 4.166667vw, 160px);          /* 64 */
+
+  /* Tracking */
+  --track-1: clamp(0.2344px, 0.065104vw, 2.5px);        /* 1 */
+  --track-2: clamp(0.4688px, 0.130208vw, 5px);          /* 2 */
+  --track-3: clamp(0.7031px, 0.195313vw, 7.5px);        /* 3 */
+
+  /* Space — pure linear from the design lock */
+  --space-1: clamp(0.9375px, 0.260417vw, 10px);         /* 4 */
+  --space-2: clamp(1.875px, 0.520833vw, 20px);          /* 8 */
+  --space-3: clamp(2.8125px, 0.78125vw, 30px);          /* 12 */
+  --space-4: clamp(3.75px, 1.041667vw, 40px);           /* 16 */
+  --space-5: clamp(4.6875px, 1.302083vw, 50px);         /* 20 */
+  --space-6: clamp(5.625px, 1.5625vw, 60px);            /* 24 */
+  --space-8: clamp(7.5px, 2.083333vw, 80px);            /* 32 */
+  --space-10: clamp(9.375px, 2.604167vw, 100px);        /* 40 */
+  --space-12: clamp(11.25px, 3.125vw, 120px);           /* 48 */
+  --space-16: clamp(15px, 4.166667vw, 160px);           /* 64 */
+  --space-20: clamp(18.75px, 5.208333vw, 200px);        /* 80 */
+  --space-24: clamp(22.5px, 6.25vw, 240px);             /* 96 */
+  --space-section: clamp(28.125px, 7.8125vw, 300px);    /* 120 */
+
+  /* Layout chrome */
+  --dock-height: clamp(40px, 3.125vw, 120px);           /* 48 */
+  --dock-offset: clamp(12px, 2.083333vw, 80px);         /* 32 */
+  --dock-edge: clamp(16px, 3.125vw, 120px);             /* 48 */
+  --nav-font: clamp(11px, 0.911458vw, 35px);            /* 14 */
+  --container-max: clamp(328.125px, 91.145833vw, 3500px); /* 1400 */
+  --container-pad: clamp(7.5px, 2.083333vw, 80px);      /* 32 */
+  --logo-ascii: clamp(1.1719px, 0.325521vw, 12.5px);    /* 5 */
+  --logo-wrap-w: clamp(15px, 4.166667vw, 160px);        /* 64 */
+  --logo-wrap-h: clamp(6.5625px, 1.822917vw, 70px);     /* 28 */
+  --btn-pad-y: clamp(2.8125px, 0.78125vw, 30px);        /* 12 ≈ 0.75rem */
+  --btn-pad-x: clamp(7.5px, 2.083333vw, 80px);          /* 32 = 2rem */
+  --btn-font: clamp(9px, 0.78125vw, 30px);              /* 12 = 0.75rem */
+}
+
+html {
+  /* 16px at 1536; floor below 1K; grows through 2K/3K/4K */
+  font-size: clamp(11px, 1.041667vw, 40px);
+}
+
+body {
+  font-size: var(--text-base);
+}
