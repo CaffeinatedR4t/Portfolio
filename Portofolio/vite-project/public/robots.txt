@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://jeremy-joseph.vercel.app/sitemap.xml
+Sitemap: https://jeremyjoseph.vercel.app/sitemap.xml
