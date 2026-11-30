@@ -9,6 +9,7 @@ export function buildContactMessage(values) {
   return {
     from_name: name,
     reply_to: email,
-    message: phone ? `Phone: ${phone}\n\n${message}` : message,
+    phone: phone || 'Not provided',
+    message,
   }
 }
