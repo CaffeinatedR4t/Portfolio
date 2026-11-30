@@ -6,7 +6,7 @@ export default function DitherTitle({ as = 'h2', children, className = '', trigg
   useLayoutEffect(() => mountDitherTitle(titleRef.current, children, trigger), [children, trigger])
   return createElement(as, {
     ...props,
-    className: `${className} text-[80px]! leading-[1.2]! max-[1100px]:text-[clamp(20px,6vw,80px)]!`,
+    className: `${className} text-[length:var(--text-section-title)]! leading-[1.2]!`,
     ref: titleRef, 'data-dither-title': '',
   },
     <span className="sr-only">{children}</span>,

@@ -53,9 +53,37 @@
   --logo-ascii: clamp(1.1719px, 0.325521vw, 12.5px);    /* 5 */
   --logo-wrap-w: clamp(15px, 4.166667vw, 160px);        /* 64 */
   --logo-wrap-h: clamp(6.5625px, 1.822917vw, 70px);     /* 28 */
-  --btn-pad-y: clamp(2.8125px, 0.78125vw, 30px);        /* 12 ≈ 0.75rem */
-  --btn-pad-x: clamp(7.5px, 2.083333vw, 80px);          /* 32 = 2rem */
-  --btn-font: clamp(9px, 0.78125vw, 30px);              /* 12 = 0.75rem */
+  --btn-pad-y: clamp(10px, 0.78125vw, 30px);           /* 12 ≈ 0.75rem */
+  --btn-pad-x: clamp(16px, 2.083333vw, 80px);          /* 32 = 2rem */
+  --btn-font: clamp(11px, 0.78125vw, 30px);            /* 12 = 0.75rem */
+  --control-height: max(44px, calc(var(--btn-pad-y) * 2 + var(--btn-font) + 2px));
+
+  /* Semantic sizes share the 1536 CSS-pixel reference above. ASCII/canvas
+     geometry and scroll distances intentionally use their own coordinates. */
+  --text-page-title: clamp(20px, 2.34375vw, 90px);       /* 36 */
+  --text-section-title: clamp(20px, 5.208333vw, 200px); /* 80 */
+  --text-role: clamp(20px, 3.255208vw, 125px);          /* 50 */
+  --text-profile-intro: clamp(19px, 1.953125vw, 75px);  /* 30 */
+  --text-project-title: clamp(36px, 10.416667vw, 400px); /* 160 */
+  --text-project-body: clamp(12px, 0.846354vw, 32.5px); /* 13 */
+  --text-label: clamp(9px, 0.716146vw, 27.5px);        /* 11 */
+  --text-field-label: clamp(12px, 0.911458vw, 35px);   /* 14 */
+  --text-input: clamp(14px, 1.041667vw, 40px);         /* 16 */
+  --text-navigation: clamp(15px, 1.432292vw, 55px);    /* 22 */
+  --text-project-intro: clamp(14px, 1.302083vw, 50px); /* 20 */
+  --page-gutter: clamp(20px, 5vw, 220px);
+  --header-gutter: clamp(16px, 1.302083vw, 50px);       /* 20 */
+  --header-pad-y: clamp(12px, 1.041667vw, 40px);        /* 16 */
+  --page-top: clamp(96px, 10.416667vw, 400px);          /* 160 */
+  --content-wide: clamp(320px, 104.166667vw, 4000px);   /* 1600 */
+  --content-about: clamp(320px, 65.104167vw, 2500px);   /* 1000 */
+  --content-copy: clamp(280px, 52.083333vw, 2000px);    /* 800 */
+  --content-profile: clamp(280px, 57.291667vw, 2200px); /* 880 */
+  --content-form: clamp(280px, 41.666667vw, 1600px);    /* 640 */
+  --content-summary: clamp(280px, 38.411458vw, 1475px); /* 590 */
+  --certificate-size: clamp(160px, 14vw, 550px);
+  --certificate-info: clamp(160px, 13.020833vw, 500px); /* 200 */
+  --section-tail: clamp(80px, 10.416667vw, 400px);      /* 160 */
 }
 
 html {

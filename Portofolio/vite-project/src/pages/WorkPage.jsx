@@ -44,8 +44,8 @@ function WorkPage() {
         </CrtSurface>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 grid grid-cols-3 items-center px-[var(--space-5)] py-[var(--space-4)] font-primary text-[length:var(--text-xs)] uppercase leading-[1.7] tracking-[0.12em] text-[#e9eae4] mix-blend-difference max-[768px]:grid-cols-2">
-        <h1 className="m-0 font-accent text-[clamp(20px,2.5vw,36px)] font-bold leading-none tracking-normal">WORKS</h1>
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 grid grid-cols-3 items-center px-[var(--header-gutter)] py-[var(--header-pad-y)] font-primary text-[length:var(--text-xs)] uppercase leading-[1.7] tracking-[0.12em] text-[#e9eae4] mix-blend-difference max-[768px]:grid-cols-2">
+        <h1 className="m-0 font-accent text-[length:var(--text-page-title)] font-bold leading-none tracking-normal">WORKS</h1>
         <p ref={labelRef} className="m-0 whitespace-pre text-center max-[768px]:hidden">{BASE_LABEL}</p>
         <p data-work-hover-index="" className="m-0 whitespace-pre text-right">[<span ref={indexRef}>{BASE_INDEX}</span>]</p>
       </div>

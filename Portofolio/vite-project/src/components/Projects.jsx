@@ -166,7 +166,7 @@ function Projects() {
       <div
         ref={hoverLabelRef}
         aria-hidden="true"
-        className="work-hover-label pointer-events-none fixed top-0 left-0 z-[1100] flex min-h-[29px] w-max max-w-[calc(100vw-24px)] items-center justify-center rounded-none bg-white px-4 py-1 text-center font-primary text-[12px] font-normal leading-[1.1] text-black opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
+        className="work-hover-label pointer-events-none fixed top-0 left-0 z-[1100] flex min-h-[29px] w-max max-w-[calc(100vw-24px)] items-center justify-center rounded-none bg-white px-4 py-1 text-center font-primary text-[length:var(--text-sm)] font-normal leading-[1.1] text-black opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
       />
 
       <div className="all-works-row relative z-[5] mt-8 flex justify-center px-[var(--gutter)]">
@@ -177,7 +177,7 @@ function Projects() {
             e.preventDefault()
             goTo('/work')
           }}
-          className="all-works-link relative z-[1] inline-flex items-center justify-center overflow-hidden rounded-none border border-white bg-black px-8 py-3 font-primary text-[0.75rem] font-semibold leading-none tracking-[2px] text-white no-underline transition-colors duration-300 before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-white before:transition-transform before:duration-[400ms] before:ease-[cubic-bezier(0.4,0,0.2,1)] before:content-[''] hover:text-black hover:before:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          className="all-works-link min-h-[var(--control-height)] relative z-[1] inline-flex items-center justify-center overflow-hidden rounded-none border border-white bg-black px-[var(--btn-pad-x)] py-[var(--btn-pad-y)] font-primary text-[length:var(--btn-font)] font-semibold leading-none tracking-[var(--track-2)] text-white no-underline transition-colors duration-300 before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-white before:transition-transform before:duration-[400ms] before:ease-[cubic-bezier(0.4,0,0.2,1)] before:content-[''] hover:text-black hover:before:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           ALL WORKS
         </Link>
