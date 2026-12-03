@@ -1,6 +1,6 @@
 import { componentUtilities } from "../styles/componentUtilities.js";
 import { useState, useEffect, useRef } from 'react';
-import { mountAsciiBracketSpinner, registerLogoClick, setSpinnerSpeed } from '../lib/asciiBracketSpinner.js';
+import { mountAsciiBracketSpinner, registerLogoClick } from '../lib/asciiBracketSpinner.js';
 import { usePageTransition } from '../lib/pageTransitionContext.js';
 import { scrambleText } from '../lib/workConstellation.js';
 
@@ -41,7 +41,7 @@ function Navbar() {
             display: 'flex',
             alignItems: 'center'
           }}>
-            <Logo onNavigate={handleNav} />
+            <Logo />
           </div>
 
           <div style={{
@@ -57,7 +57,7 @@ function Navbar() {
         <div className="mobile-only-logo" style={{
           display: 'none'
         }}>
-          <Logo onNavigate={handleNav} />
+          <Logo />
         </div>
 
         <button className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`} onClick={() => setMobileMenuOpen(open => !open)} aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen}>
@@ -78,21 +78,14 @@ function Navbar() {
       </div>
     </>}</div>;
 }
-function Logo({
-  onNavigate
-}) {
+function Logo() {
   const preRef = useRef(null);
-  useEffect(() => mountAsciiBracketSpinner(preRef.current), []);
-  const handleClick = e => {
-    e.preventDefault();
-    if (registerLogoClick()) setSpinnerSpeed(4);
-    onNavigate('/');
-  };
-  return <a href="/" className="nav-logo" onClick={handleClick} aria-label="Home">
+  useEffect(() => mountAsciiBracketSpinner(preRef.current, { easterEgg: true }), []);
+  return <button type="button" className="nav-logo cursor-pointer border-0 bg-transparent p-0 text-inherit" onClick={() => registerLogoClick()} aria-label="Animate portfolio logo">
       <span className="logo-ascii-wrap">
         <pre ref={preRef} className="logo-ascii" aria-hidden="true" />
       </span>
-    </a>;
+    </button>;
 }
 function ScrambleHoverLink({
   to,

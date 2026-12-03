@@ -1316,7 +1316,7 @@ export const componentUtilities = {
     "[&_.logo-ascii-wrap]:[height:var(--logo-wrap-h)]",
     "[&_.logo-ascii-wrap]:items-center",
     "[&_.logo-ascii-wrap]:justify-center",
-    "[&_.logo-ascii-wrap]:overflow-hidden",
+    "[&_.logo-ascii-wrap]:overflow-visible",
     "[&_.logo-ascii]:m-0",
     "[&_.logo-ascii]:select-none",
     "[&_.logo-ascii]:pointer-events-none",

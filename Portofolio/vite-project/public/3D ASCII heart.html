@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D ASCII heart</title>
+<style>
+:root{--bg:#000;--fg:#b266ff;--mute:#8a8a8a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{margin:0;font-size:min(2.4vw,2.2vh,14px);line-height:1;letter-spacing:0;font-weight:700}
+p{margin:14px 0 0}
+button{background:none;border:1px solid var(--mute);color:#fff;font:inherit;font-size:12px;padding:6px 12px;margin:0 4px;cursor:pointer}
+button.on{background:#fff;color:#000}
+</style>
+</head>
+<body>
+<pre id="s"></pre>
+<p><button id="bx" class="on">↔ spin sideways</button><button id="by">↕ spin top-over-bottom</button></p>
+<script>
+const W=61,H=36,RAMP=" .,:;-=+*#%@";
+const sc=8.5,ASP=1.7;
+const L=[-0.3,0.5,-1],ll=Math.hypot(...L);L[0]/=ll;L[1]/=ll;L[2]/=ll;
+// heart implicit surface: X sideways, Y depth, Z up. f<0 inside
+function f(X,Y,Z){const a=X*X+2.25*Y*Y+Z*Z-1;const z3=Z*Z*Z;return a*a*a-X*X*z3-0.1125*Y*Y*z3;}
+const out=document.getElementById("s");
+let ang=0,mode="side";
+const bx=document.getElementById("bx"),by=document.getElementById("by");
+bx.onclick=()=>{mode="side";bx.className="on";by.className=""};
+by.onclick=()=>{mode="tumble";by.className="on";bx.className=""};
+function toObj(cx,cy,cd,ca,sa){
+  return mode==="side" ? [cx*ca+cd*sa, -cx*sa+cd*ca, cy] : [cx, -cy*sa+cd*ca, cy*ca+cd*sa];
+}
+function frame(){
+  const ca=Math.cos(ang),sa=Math.sin(ang);
+  let s="";
+  for(let r=0;r<H;r++){
+    for(let c=0;c<W;c++){
+      const cx=(c+0.5-W/2)/(sc*ASP), cy=(H/2-(r+0.5))/sc;
+      if(Math.abs(cx)>1.8||Math.abs(cy)>1.8){s+=" ";continue;}
+      let hit=null,prev=-1.8;
+      for(let t=-1.8;t<=1.8;t+=0.04){
+        const o=toObj(cx,cy,t,ca,sa);
+        if(f(o[0],o[1],o[2])<0){
+          let lo=prev,hi=t;
+          for(let k=0;k<5;k++){const m=(lo+hi)/2;const p=toObj(cx,cy,m,ca,sa);if(f(p[0],p[1],p[2])<0)hi=m;else lo=m;}
+          hit=toObj(cx,cy,hi,ca,sa);break;
+        }
+        prev=t;
+      }
+      if(!hit){s+=" ";continue;}
+      const e=0.01,[X,Y,Z]=hit;
+      let gx=f(X+e,Y,Z)-f(X-e,Y,Z),gy=f(X,Y+e,Z)-f(X,Y-e,Z),gz=f(X,Y,Z+e)-f(X,Y,Z-e);
+      const g=Math.hypot(gx,gy,gz)||1;gx/=g;gy/=g;gz/=g;
+      // object normal (X,depth,up) -> camera frame
+      let nx,ny,nd;
+      if(mode==="side"){nx=gx*ca-gy*sa;nd=gx*sa+gy*ca;ny=gz;}
+      else{nx=gx;ny=gz*ca-gy*sa;nd=gz*sa+gy*ca;}
+      const lum=Math.max(0,nx*L[0]+ny*L[1]+nd*L[2]);
+      s+=RAMP[Math.min(RAMP.length-1,Math.floor((0.12+0.88*lum)*RAMP.length))];
+    }
+    s+="\n";
+  }
+  out.textContent=s;
+  ang=(ang+0.015)%(Math.PI*2);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

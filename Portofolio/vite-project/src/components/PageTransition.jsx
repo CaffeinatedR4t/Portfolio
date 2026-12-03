@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { mountAsciiBracketSpinner, resetSpinnerEasterEgg } from '../lib/asciiBracketSpinner.js'
+import { mountAsciiBracketSpinner } from '../lib/asciiBracketSpinner.js'
 import { PageTransitionContext } from '../lib/pageTransitionContext.js'
 import {
   PAGE_TRANSITION_COVER_MS,
@@ -23,7 +23,6 @@ export function PageTransitionProvider({ children }) {
       return
     }
     if (phase !== 'idle') return
-    resetSpinnerEasterEgg()
     pendingRef.current = to
     document.body.classList.add('page-transition-active')
     window.lenis?.stop?.()
@@ -52,11 +51,6 @@ export function PageTransitionProvider({ children }) {
     return () => clearTimeout(timer)
   }, [phase, navigate])
 
-  // Browser back/forward skips goTo, so reset on any route change too.
-  useEffect(() => {
-    resetSpinnerEasterEgg()
-  }, [pathname])
-
   useEffect(() => () => {
     document.body.classList.remove('page-transition-active')
     window.lenis?.start?.()
@@ -83,7 +77,7 @@ function PageTransitionOverlay({ phase }) {
   // Layout effect so the text exists before the fly-in measures its size.
   useLayoutEffect(() => {
     if (!active) return undefined
-    return mountAsciiBracketSpinner(preRef.current)
+    return mountAsciiBracketSpinner(preRef.current, { shape: 'heart' })
   }, [active])
 
   useLayoutEffect(() => {
