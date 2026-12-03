@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import emailjs from '@emailjs/browser'
 import { FaGithub, FaLinkedinIn, FaInstagram } from 'react-icons/fa'
-import CrtSurface from '../components/CrtSurface.jsx'
 import { buildContactMessage } from '../lib/contactMessage.js'
 
 const fieldStyle = 'block min-h-11 w-full rounded-none border-0 border-b border-white/35 bg-transparent px-0 py-2 font-primary text-[length:var(--text-input)] text-white outline-none transition-colors placeholder:text-white/40 focus:border-white disabled:opacity-50'
@@ -58,7 +57,6 @@ export default function ContactPage() {
       <a href="tel:+6289513349197" className="whitespace-nowrap text-right no-underline hover:underline focus-visible:outline-2 focus-visible:outline-white max-[640px]:text-[length:var(--text-2xs)] max-[640px]:tracking-normal">+62 895 1334 9197</a>
     </header>
 
-    <CrtSurface flow pinHorizontalEdges unfilteredSelectors="input, textarea, button, nav a">
     <div className="mx-auto flex min-h-[calc(100svh-var(--page-top)-var(--bottom-nav-height)-var(--dock-offset)-var(--space-12))] w-full max-w-[var(--content-form)] flex-col justify-center">
       <form onSubmit={submit} onChange={() => { if (status.message) setStatus({ type: '', message: '' }) }} aria-label="Contact form" className="w-full">
         <fieldset disabled={sending} className="m-0 grid min-w-0 grid-cols-1 gap-y-6 border-0 p-0">
@@ -90,6 +88,5 @@ export default function ContactPage() {
         <p role={status.type === 'error' ? 'alert' : 'status'} aria-live="polite" className="mt-4 mb-0 text-xs leading-relaxed">{status.message}</p>
       </form>
     </div>
-    </CrtSurface>
   </main>
 }
