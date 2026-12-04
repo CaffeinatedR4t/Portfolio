@@ -77,7 +77,7 @@ function PageTransitionOverlay({ phase }) {
   // Layout effect so the text exists before the fly-in measures its size.
   useLayoutEffect(() => {
     if (!active) return undefined
-    return mountAsciiBracketSpinner(preRef.current, { shape: 'heart' })
+    return mountAsciiBracketSpinner(preRef.current, { easterEgg: true })
   }, [active])
 
   useLayoutEffect(() => {
