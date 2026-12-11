@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://jeremyjoseph.vercel.app/</loc>
-    <lastmod>2026-07-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://jeremyjoseph.vercel.app/</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/about</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/contact</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/gridism</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/persil</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/ecosort</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/xss-mitigation</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/seadex</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/diabetes-meal-plan</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/taman-bacaan</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/ai-student-learning</loc></url>
+  <url><loc>https://jeremyjoseph.vercel.app/work/sonority-music-studio</loc></url>
 </urlset>

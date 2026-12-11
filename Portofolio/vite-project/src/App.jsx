@@ -17,6 +17,7 @@ import HomeCrtPage from './pages/HomeCrtPage'
 import WorkPage from './pages/WorkPage'
 import { PageTransitionProvider } from './components/PageTransition'
 import { siteLayout, soundButton } from './styles/layout.js'
+import { applySeo, getSeoPage } from './lib/seo.js'
 
 // Hidden from the homepage but kept for reuse: ScrollReveal, Services, FAQ, Contact,
 // AboutModal, and CertificationsStickyList (in About.jsx).
@@ -38,7 +39,11 @@ function App() {
   const lenisRef = useRef(null)
   const rafIdRef = useRef(null)
   const bgMusicRef = useRef(null)
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+
+  useEffect(() => {
+    applySeo(pathname + search)
+  }, [pathname, search])
 
   useEffect(() => {
     if (window.lenis) window.lenis.scrollTo(0, { immediate: true })
@@ -198,7 +203,7 @@ function App() {
         }, 500);
       } else {
         clearInterval(titleInterval);
-        document.title = "Jeremy Joseph Pohar | Portfolio";
+        document.title = getSeoPage(window.location.pathname + window.location.search).title;
       }
     };
 
@@ -211,7 +216,7 @@ function App() {
     return () => {
       document.removeEventListener('visibilitychange', handlePlayPause);
       clearInterval(titleInterval);
-      document.title = "Jeremy Joseph Pohar | Portfolio";
+      document.title = getSeoPage(window.location.pathname + window.location.search).title;
     };
   }, [isMuted]);
 
