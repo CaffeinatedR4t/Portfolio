@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { mountAsciiBracketSpinner, registerLogoClick } from '../lib/asciiBracketSpinner.js';
 import { usePageTransition } from '../lib/pageTransitionContext.js';
 import { scrambleText } from '../lib/workConstellation.js';
+import BurgerMenuIcon from './BurgerMenuIcon.jsx';
 
 function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -61,10 +62,7 @@ function Navbar() {
         </div>
 
         <button className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`} onClick={() => setMobileMenuOpen(open => !open)} aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen}>
-          <div className={`hamburger ${mobileMenuOpen ? 'open' : ''}`}>
-            <span></span>
-            <span></span>
-          </div>
+          <BurgerMenuIcon open={mobileMenuOpen} />
         </button>
       </nav>
 
