@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { Buffer } from 'node:buffer'
 import { mkdir } from 'node:fs/promises'
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">

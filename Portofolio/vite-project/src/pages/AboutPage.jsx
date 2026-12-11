@@ -30,7 +30,7 @@ function ProfileCopy({ copy }) {
             <p data-profile-row="">Cybersecurity</p>
             <p data-profile-row="">AI Integration</p>
           </section>
-          <section data-side="left" className="flex min-w-0 flex-col items-end text-right">
+          <section data-side="left" data-nosnippet="" className="flex min-w-0 flex-col items-end text-right">
             <h2 data-profile-row="" className="mb-4 font-primary text-[length:var(--text-label)] font-normal tracking-[0.08em] text-white">[EDUCATION]</h2>
             <p data-profile-row="">Universitas Multimedia Nusantara</p>
             <p data-profile-row="" className="text-white">Computer Science · 2023–Present</p>
