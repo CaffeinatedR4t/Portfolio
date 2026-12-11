@@ -10,7 +10,7 @@ export const siteLayout = [
 
 export const soundButton = [
   'fixed z-[1003] bottom-[var(--dock-offset)] right-[var(--dock-edge)]',
-  'flex h-[var(--dock-height)] w-[var(--dock-height)] cursor-pointer items-center justify-center overflow-hidden rounded-none border-0 bg-black/40 p-0 text-[length:var(--text-sm)] text-white backdrop-blur-[12px]',
+  'flex h-[var(--dock-height)] w-[var(--dock-height)] cursor-pointer items-center justify-center overflow-hidden rounded-none border-0 bg-black/40 p-0 text-[length:var(--sound-icon-size)] text-white backdrop-blur-[12px]',
   'transition-colors duration-300 hover:text-black',
   'before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-white before:transition-transform before:duration-[400ms] before:content-[\'\'] hover:before:scale-y-100',
 ].join(' ')

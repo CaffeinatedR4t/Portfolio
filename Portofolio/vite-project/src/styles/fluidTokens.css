@@ -47,6 +47,7 @@
   --dock-height: clamp(40px, 3.125vw, 120px);           /* 48 */
   --dock-offset: clamp(12px, 2.083333vw, 80px);         /* 32 */
   --dock-edge: clamp(16px, 3.125vw, 120px);             /* 48 */
+  --sound-icon-size: clamp(16px, 1.171875vw, 45px);    /* 18 */
   --nav-font: clamp(11px, 0.911458vw, 35px);            /* 14 */
   --container-max: clamp(328.125px, 91.145833vw, 3500px); /* 1400 */
   --container-pad: clamp(7.5px, 2.083333vw, 80px);      /* 32 */
