@@ -97,7 +97,7 @@ function NativeAboutPage() {
 }
 
 export default function AboutPage() {
-  return <ProfileBoundary><EnhancedAboutPage safeRendering={needsDirectRendering()} /></ProfileBoundary>
+  return <ProfileBoundary>{needsDirectRendering() ? <NativeAboutPage /> : <EnhancedAboutPage />}</ProfileBoundary>
 }
 
 function ProfileHeader({ age }) {
