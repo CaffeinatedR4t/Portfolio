@@ -6,9 +6,11 @@ const intro = 'A Software Engineer, Full-Stack Developer, and Founder with over 
 const image = `${SEO_ORIGIN}/images/portfolio-social.png`
 const person = {
   '@type': 'Person', '@id': `${SEO_ORIGIN}/#person`, name: SEO_NAME,
-  alternateName: ['Jeremy Joseph', 'Jeremy'], url: `${SEO_ORIGIN}/`,
+  alternateName: ['Jeremy Joseph', 'Jeremy', 'CaffeinatedR4t'], url: `${SEO_ORIGIN}/`,
   jobTitle: ['Software Engineer', 'Full-Stack Developer', 'Founder'],
   description: intro, homeLocation: { '@type': 'City', name: 'Jakarta, Indonesia' },
+  knowsAbout: ['Software Engineering', 'Full-Stack Development', 'Cybersecurity', 'Secure Coding', 'Web Applications', 'Mobile Applications', 'Artificial Intelligence'],
+  mainEntityOfPage: { '@id': `${SEO_ORIGIN}/about#webpage` },
   sameAs: ['https://github.com/CaffeinatedR4t', 'https://www.linkedin.com/in/jeremyjosephpohar/', 'https://instagram.com/jeremyjpohar'],
 }
 
@@ -18,20 +20,21 @@ function page(path, title, description, heading, content, type = 'WebPage', proj
 }
 
 export const seoPages = [
-  page('/', `${SEO_NAME} | Software Engineer & Full-Stack Developer`,
-    'Jeremy Joseph Pohar (Jeremy Joseph) is a Software Engineer, Full-Stack Developer, and Founder in Jakarta. Explore his web, mobile, and AI portfolio.',
+  page('/', `Jeremy Joseph | ${SEO_NAME} Portfolio`,
+    'Jeremy Joseph Pohar, also known as Jeremy Joseph, is a Software Engineer (SWE), Full-Stack Developer, and Founder in Jakarta with a focus on cybersecurity.',
     `${SEO_NAME} — Software Engineer & Full-Stack Developer`, intro),
   page('/about', `About ${SEO_NAME} | Software Engineer`,
-    'Meet Jeremy Joseph Pohar, a Jakarta-based Software Engineer, Full-Stack Developer, and Founder with 4+ years building web, mobile, and AI products.',
+    'Meet Jeremy Joseph (Jeremy Joseph Pohar), a Software Engineer and Founder in Jakarta with 4+ years in full-stack development, web, mobile, AI, and secure software.',
     `About ${SEO_NAME}`, intro, 'ProfilePage'),
   page('/work', `Works & Projects | ${SEO_NAME} Portfolio`,
-    'Explore Jeremy Joseph Pohar’s software engineering portfolio: Gridism, Sonority Music Studio, Persil, EcoSort, cybersecurity projects, and research.',
+    'Jeremy Joseph’s portfolio: software engineering and full-stack projects by Jeremy Joseph Pohar, including Gridism, Persil, EcoSort, and cybersecurity research.',
     `Works by ${SEO_NAME}`, 'Selected software engineering, full-stack development, mobile applications, AI, and cybersecurity projects.', 'CollectionPage'),
   page('/contact', `Contact ${SEO_NAME} | Work Together`,
-    'Contact Jeremy Joseph Pohar in Jakarta for software engineering, full-stack development, web, mobile, and AI projects. Send an inquiry or connect online.',
+    'Contact Jeremy Joseph (Jeremy Joseph Pohar), a Jakarta-based Software Engineer and Full-Stack Developer, for web, mobile, and AI projects.',
     `Contact ${SEO_NAME}`, 'Discuss a project with Jeremy Joseph Pohar. Email jeremy.yosep@gmail.com or use the contact form.', 'ContactPage'),
-  ...projects.map(project => page(project.path, `${project.title} | ${SEO_NAME} Portfolio`,
-    `${project.title} by ${SEO_NAME}. ${project.description}`,
+  ...projects.map(project => page(project.path,
+    project.slug === 'xss-mitigation' ? `XSS Mitigation & Cybersecurity | ${SEO_NAME}` : `${project.title} | ${SEO_NAME} Portfolio`,
+    `${project.title} by Jeremy Joseph (${SEO_NAME}). ${project.description}`,
     project.title, project.fullDescription || project.description, 'WebPage', project)),
 ]
 
@@ -49,21 +52,36 @@ export function escapeHtml(value) {
 }
 
 export function structuredData(metadata) {
+  const projectId = `${metadata.canonical}#project`
+  const collectionId = `${metadata.canonical}#projects`
+  const mainEntity = metadata.project ? projectId : metadata.path === '/work' ? collectionId : person['@id']
   const graph = [person, {
     '@type': 'WebSite', '@id': `${SEO_ORIGIN}/#website`, url: `${SEO_ORIGIN}/`,
-    name: `${SEO_NAME} Portfolio`, alternateName: 'Jeremy Joseph Portfolio',
+    name: `${SEO_NAME} Portfolio`, alternateName: ['Jeremy Joseph Portfolio', 'Jeremy Portfolio', 'Jeremy Joseph'],
     inLanguage: 'en', publisher: { '@id': person['@id'] },
   }, {
     '@type': metadata.type, '@id': `${metadata.canonical}#webpage`, url: metadata.canonical,
     name: metadata.title, description: metadata.description,
+    inLanguage: 'en',
     isPartOf: { '@id': `${SEO_ORIGIN}/#website` }, about: { '@id': person['@id'] },
-    ...(metadata.type === 'ProfilePage' ? { mainEntity: { '@id': person['@id'] } } : {}),
+    author: { '@id': person['@id'] },
+    ...(['/', '/about', '/work'].includes(metadata.path) || metadata.project ? { mainEntity: { '@id': mainEntity } } : {}),
   }]
   if (metadata.project) graph.push({
-    '@type': 'CreativeWork', name: metadata.project.title, url: metadata.canonical,
+    '@type': 'CreativeWork', '@id': projectId, name: metadata.project.title, url: metadata.canonical,
     description: metadata.content, author: { '@id': person['@id'] },
+    mainEntityOfPage: { '@id': `${metadata.canonical}#webpage` },
+    inLanguage: 'en',
     image: new URL(metadata.project.image, SEO_ORIGIN).href,
     keywords: metadata.project.tags.join(', '),
+  })
+  if (metadata.path === '/work') graph.push({
+    '@type': 'ItemList', '@id': collectionId, name: `Projects by ${SEO_NAME}`,
+    numberOfItems: projects.length,
+    itemListElement: projects.map((project, index) => ({
+      '@type': 'ListItem', position: index + 1, name: project.title,
+      url: SEO_ORIGIN + project.path,
+    })),
   })
   if (metadata.path !== '/') graph.push({
     '@type': 'BreadcrumbList', itemListElement: [

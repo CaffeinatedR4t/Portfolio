@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { projects } from '../src/data/projects.js'
-import { SEO_ORIGIN, getSeoPage, seoPages, renderSeoHead, renderSeoBody, renderSitemap } from '../src/lib/seo.js'
+import { SEO_ORIGIN, getSeoPage, seoPages, renderSeoHead, renderSeoBody, renderSitemap, structuredData } from '../src/lib/seo.js'
 
 test('every public route has a unique canonical and title on the new domain', () => {
   assert.equal(SEO_ORIGIN, 'https://jeremyjoseph.vercel.app')
@@ -30,4 +30,39 @@ test('preview and unknown routes are excluded from indexing; URL queries do not 
   assert.equal(getSeoPage('/about/').canonical, SEO_ORIGIN + '/about')
   assert.equal(getSeoPage('/test').robots, 'noindex, follow')
   assert.equal(getSeoPage('/missing').robots, 'noindex, follow')
+})
+
+test('short-name discovery retains the full identity without a meta keyword list', () => {
+  const home = getSeoPage('/')
+  assert.match(home.title, /^Jeremy Joseph \| Jeremy Joseph Pohar Portfolio$/)
+  assert.match(home.description, /Software Engineer \(SWE\)/)
+  assert.match(home.description, /Full-Stack Developer/)
+  assert.match(home.description, /cybersecurity/i)
+  assert.ok(!renderSeoHead(home).includes('name="keywords"'))
+})
+
+test('person and website aliases are real names, with authored projects linked to one identity', () => {
+  const home = structuredData(getSeoPage('/'))['@graph']
+  const person = home.find(node => node['@type'] === 'Person')
+  const website = home.find(node => node['@type'] === 'WebSite')
+  assert.deepEqual(person.alternateName, ['Jeremy Joseph', 'Jeremy', 'CaffeinatedR4t'])
+  assert.ok(person.knowsAbout.includes('Cybersecurity'))
+  assert.ok(website.alternateName.includes('Jeremy Portfolio'))
+  assert.ok(website.alternateName.includes('Jeremy Joseph Portfolio'))
+  assert.equal(home.find(node => node['@type'] === 'WebPage').mainEntity['@id'], person['@id'])
+  for (const project of projects) {
+    const graph = structuredData(getSeoPage(project.path))['@graph']
+    const work = graph.find(node => node['@type'] === 'CreativeWork')
+    assert.equal(work['@id'], SEO_ORIGIN + project.path + '#project')
+    assert.equal(work.author['@id'], person['@id'])
+    assert.equal(graph.find(node => node['@type'] === 'WebPage').mainEntity['@id'], work['@id'])
+  }
+})
+
+test('project archive schema exposes all existing works as a canonical item list', () => {
+  const graph = structuredData(getSeoPage('/work'))['@graph']
+  const list = graph.find(node => node['@type'] === 'ItemList')
+  assert.equal(list.numberOfItems, projects.length)
+  assert.deepEqual(list.itemListElement.map(item => item.url), projects.map(project => SEO_ORIGIN + project.path))
+  assert.ok(list.itemListElement.every((item, index) => item.position === index + 1))
 })
