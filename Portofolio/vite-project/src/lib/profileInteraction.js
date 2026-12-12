@@ -202,7 +202,7 @@ export function mountProfileInteraction({ stage, reel, logo, spin, closeBrackets
   // Validate layout before locking scrolling or attaching interaction listeners.
   measure()
   const observer = new ResizeObserver(measure)
-  document.body.style.overflow = 'hidden'
+  if (!safeRendering) document.body.style.overflow = 'hidden'
   window.lenis?.stop()
   observer.observe(stage)
   observer.observe(reel.firstElementChild)
@@ -228,7 +228,7 @@ export function mountProfileInteraction({ stage, reel, logo, spin, closeBrackets
     clearTimeout(settleTimer)
     clearTimeout(suppressClickTimer)
     observer.disconnect()
-    document.body.style.overflow = priorOverflow
+    if (!safeRendering) document.body.style.overflow = priorOverflow
     window.lenis?.start()
     stage.removeEventListener('wheel', wheel)
     stage.removeEventListener('touchstart', touchStart)

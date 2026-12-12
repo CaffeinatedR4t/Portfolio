@@ -5,6 +5,7 @@ import { mountProfileInteraction } from '../lib/profileInteraction.js'
 import { getProfileAge } from '../lib/profileAge.js'
 import { needsDirectRendering } from '../lib/browserRendering.js'
 import { createProfileCanvasRenderer } from '../lib/profileCanvas.js'
+import { useSearchParams } from 'react-router-dom'
 
 const introduction = 'A Software Engineer, Full-Stack Developer, and Founder with over 4 years of experience building secure, scalable digital products across web, mobile, and AI.'
 const rows = profileBracketAscii.split('\n')
@@ -97,7 +98,10 @@ function NativeAboutPage() {
 }
 
 export default function AboutPage() {
-  return <ProfileBoundary>{needsDirectRendering() ? <NativeAboutPage /> : <EnhancedAboutPage />}</ProfileBoundary>
+  const [params] = useSearchParams()
+  const direct = needsDirectRendering()
+  const previewMotion = params.get('safari-motion') === '1'
+  return <ProfileBoundary>{direct && !previewMotion ? <NativeAboutPage /> : <EnhancedAboutPage safeRendering={direct} />}</ProfileBoundary>
 }
 
 function ProfileHeader({ age }) {
@@ -165,7 +169,7 @@ function EnhancedAboutPage({ safeRendering = false }) {
       : <ProfileAscii logoRef={logoRef} spinRef={spinRef} open={open} onToggle={() => setOpen(value => !value)} />}
   </>
 
-  return <main ref={stageRef} data-profile-renderer={safeRendering ? 'canvas' : 'dom'} aria-label="About Jeremy Joseph Pohar" className="fixed inset-0 z-20 h-[100svh] overflow-hidden bg-black font-primary text-white [--profile-logo-size:clamp(120px,34vw,160px)]">
+  return <main ref={stageRef} data-profile-renderer={safeRendering ? 'canvas' : 'dom'} data-profile-document-flow={safeRendering} aria-label="About Jeremy Joseph Pohar" className={`${safeRendering ? 'relative' : 'fixed inset-0'} z-20 h-[100svh] overflow-hidden bg-black font-primary text-white [--profile-logo-size:clamp(120px,34vw,160px)]`}>
     {safeRendering ? <ProfileHeader age={age} /> :
     <header className="pointer-events-none fixed inset-x-0 top-0 z-20 grid grid-cols-3 items-center px-[var(--header-gutter)] py-[var(--header-pad-y)] font-primary text-[length:var(--text-xs)] leading-[1.7] tracking-[0.12em] text-white mix-blend-difference">
       <h1 className="m-0 font-accent text-[length:var(--text-page-title)] font-bold leading-none tracking-normal">ABOUT</h1>
