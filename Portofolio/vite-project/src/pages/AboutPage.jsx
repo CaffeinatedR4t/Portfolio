@@ -4,6 +4,7 @@ import { profileBracketAscii } from '../data/profileAscii.js'
 import { mountProfileInteraction } from '../lib/profileInteraction.js'
 import { getProfileAge } from '../lib/profileAge.js'
 import { needsDirectRendering } from '../lib/browserRendering.js'
+import { createProfileCanvasRenderer } from '../lib/profileCanvas.js'
 
 const introduction = 'A Software Engineer, Full-Stack Developer, and Founder with over 4 years of experience building secure, scalable digital products across web, mobile, and AI.'
 const rows = profileBracketAscii.split('\n')
@@ -96,7 +97,7 @@ function NativeAboutPage() {
 }
 
 export default function AboutPage() {
-  return <ProfileBoundary>{needsDirectRendering() ? <NativeAboutPage /> : <EnhancedAboutPage />}</ProfileBoundary>
+  return <ProfileBoundary><EnhancedAboutPage safeRendering={needsDirectRendering()} /></ProfileBoundary>
 }
 
 function ProfileHeader({ age }) {
@@ -107,11 +108,12 @@ function ProfileHeader({ age }) {
   </header>
 }
 
-function EnhancedAboutPage() {
+function EnhancedAboutPage({ safeRendering = false }) {
   const stageRef = useRef(null)
   const reelRef = useRef(null)
   const logoRef = useRef(null)
   const spinRef = useRef(null)
+  const canvasRef = useRef(null)
   const [open, setOpen] = useState(false)
   const [age, setAge] = useState(getProfileAge)
   useEffect(() => {
@@ -127,24 +129,49 @@ function EnhancedAboutPage() {
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', refresh) }
   }, [])
   const closeBrackets = useCallback(() => setOpen(false), [])
-  useLayoutEffect(() => mountProfileInteraction({
-    stage: stageRef.current, reel: reelRef.current, logo: logoRef.current, spin: spinRef.current, closeBrackets,
-  }), [closeBrackets])
+  useLayoutEffect(() => {
+    let renderer
+    try {
+      if (safeRendering) renderer = createProfileCanvasRenderer(canvasRef.current)
+      const stop = mountProfileInteraction({
+        stage: stageRef.current, reel: reelRef.current, logo: logoRef.current, spin: spinRef.current,
+        closeBrackets, safeRendering, renderLogo: renderer?.draw,
+      })
+      return () => { stop(); renderer?.dispose() }
+    } catch (error) {
+      renderer?.dispose()
+      throw error
+    }
+  }, [closeBrackets, safeRendering])
   useLayoutEffect(() => { stageRef.current.dispatchEvent(new Event('profile-logo-toggle')) }, [open])
 
-  return <main ref={stageRef} aria-label="About Jeremy Joseph Pohar" className="fixed inset-0 z-20 overflow-hidden bg-black font-primary text-white [--profile-logo-size:clamp(120px,34vw,160px)]">
+  const content = <>
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${safeRendering ? '' : '[mask-image:linear-gradient(to_bottom,transparent_3%,black_12%,black_78%,transparent_90%)]'}`}>
+      <div ref={reelRef} data-profile-reel="" className={`pointer-events-auto absolute top-[48svh] left-1/2 w-[min(var(--content-profile),calc(100%-var(--space-12)))] ${safeRendering ? '' : 'will-change-transform'} max-sm:w-[calc(100%-32px)]`}>
+        {[0, 1, 2].map(copy => <ProfileCopy key={copy} copy={copy} />)}
+      </div>
+      {safeRendering && <>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[12svh] bg-linear-to-b from-black to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[22svh] bg-linear-to-t from-black to-transparent" />
+      </>}
+    </div>
+    {safeRendering
+      ? <div ref={logoRef} data-profile-logo="" className="absolute top-[24svh] left-1/2 z-10 aspect-square w-[clamp(180px,24vw,300px)] origin-center max-sm:w-[var(--profile-logo-size)]">
+          <button ref={spinRef} type="button" data-profile-spin="" aria-label={open ? 'Close ASCII brackets' : 'Open ASCII brackets'} aria-pressed={open} onClick={() => setOpen(value => !value)} className="relative block size-full cursor-grab border-0 bg-transparent p-0 text-white outline-offset-8 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-white">
+            <span className="sr-only">Jeremy Joseph Pohar ASCII logo</span>
+            <canvas ref={canvasRef} data-profile-canvas="" aria-hidden="true" className="pointer-events-none absolute -left-[20%] -top-[20%] block size-[140%]" />
+          </button>
+        </div>
+      : <ProfileAscii logoRef={logoRef} spinRef={spinRef} open={open} onToggle={() => setOpen(value => !value)} />}
+  </>
+
+  return <main ref={stageRef} data-profile-renderer={safeRendering ? 'canvas' : 'dom'} aria-label="About Jeremy Joseph Pohar" className="fixed inset-0 z-20 h-[100svh] overflow-hidden bg-black font-primary text-white [--profile-logo-size:clamp(120px,34vw,160px)]">
+    {safeRendering ? <ProfileHeader age={age} /> :
     <header className="pointer-events-none fixed inset-x-0 top-0 z-20 grid grid-cols-3 items-center px-[var(--header-gutter)] py-[var(--header-pad-y)] font-primary text-[length:var(--text-xs)] leading-[1.7] tracking-[0.12em] text-white mix-blend-difference">
       <h1 className="m-0 font-accent text-[length:var(--text-page-title)] font-bold leading-none tracking-normal">ABOUT</h1>
       <p className="m-0 whitespace-nowrap text-center max-[480px]:text-[length:var(--text-2xs)] max-[480px]:tracking-normal">Jeremy Joseph Pohar</p>
       <p data-profile-age="" className="m-0 whitespace-nowrap text-right" aria-label={`Age: ${age.split(':')[0]} years, ${age.split(':')[1]} months, ${age.split(':')[2]} days`}>[{age}]</p>
-    </header>
-    <CrtSurface>
-      <div className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_3%,black_12%,black_78%,transparent_90%)]">
-        <div ref={reelRef} data-profile-reel="" className="pointer-events-auto absolute top-[48svh] left-1/2 w-[min(var(--content-profile),calc(100%-var(--space-12)))] will-change-transform max-sm:w-[calc(100%-32px)]">
-          {[0, 1, 2].map(copy => <ProfileCopy key={copy} copy={copy} />)}
-        </div>
-      </div>
-      <ProfileAscii logoRef={logoRef} spinRef={spinRef} open={open} onToggle={() => setOpen(value => !value)} />
-    </CrtSurface>
+    </header>}
+    {safeRendering ? <div className="absolute inset-0">{content}</div> : <CrtSurface>{content}</CrtSurface>}
   </main>
 }

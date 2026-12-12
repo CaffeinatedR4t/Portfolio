@@ -35,7 +35,7 @@ function advanceSpring(state, delta, reduced) {
   }
 }
 
-export function mountProfileInteraction({ stage, reel, logo, spin, closeBrackets }) {
+export function mountProfileInteraction({ stage, reel, logo, spin, closeBrackets, renderLogo, safeRendering = false }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const scroll = { value: 0, target: 0, velocity: 0 }
   const angle = { value: 0, target: 0, velocity: 0 }
@@ -57,12 +57,13 @@ export function mountProfileInteraction({ stage, reel, logo, spin, closeBrackets
 
   const paint = () => {
     const offset = wrapProfileScroll(scroll.value, loopHeight)
-    reel.style.transform = `translate3d(-50%, ${-offset}px, 0)`
+    reel.style.transform = safeRendering ? `translate(-50%, ${-offset}px)` : `translate3d(-50%, ${-offset}px, 0)`
     const scale = getProfileLogoScale(scroll.value, dimensions.height)
     const translate = -(1 - scale) * dimensions.logoHeight / 2
-    logo.style.transform = `translate3d(-50%, ${translate}px, 0) scale(${scale})`
+    logo.style.transform = safeRendering ? `translate(-50%, ${translate}px) scale(${scale})` : `translate3d(-50%, ${translate}px, 0) scale(${scale})`
     logo.dataset.scale = scale.toFixed(3)
-    spin.style.transform = reduced.matches ? '' : `rotateX(${tilt.y}deg) rotateY(${angle.value + tilt.x}deg)`
+    if (renderLogo) renderLogo({ rotation: reduced.matches ? 0 : angle.value + tilt.x, tilt: reduced.matches ? 0 : tilt.y, opening: opening.value })
+    else spin.style.transform = reduced.matches ? '' : `rotateX(${tilt.y}deg) rotateY(${angle.value + tilt.x}deg)`
     const reservedWidth = dimensions.logoWidth * scale * (1 + opening.value * 0.32)
     const logoBox = {
       left: (dimensions.width - reservedWidth) / 2,
@@ -72,7 +73,7 @@ export function mountProfileInteraction({ stage, reel, logo, spin, closeBrackets
     }
     rows.forEach(row => {
       const shift = getProfileRowOffset({ ...row, top: row.top - offset }, logoBox)
-      row.element.style.transform = `translate3d(${shift}px, 0, 0)`
+      row.element.style.transform = safeRendering ? `translate(${shift}px, 0)` : `translate3d(${shift}px, 0, 0)`
     })
     stage.dataset.loopPosition = offset.toFixed(2)
   }
