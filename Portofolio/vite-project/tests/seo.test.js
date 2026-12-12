@@ -74,3 +74,15 @@ test('sharing previews use the existing portfolio logo with its actual dimension
   assert.ok(head.includes('property="og:image:width" content="500"'))
   assert.ok(head.includes('property="og:image:height" content="500"'))
 })
+
+test('CRT homepage can contribute embedded content without indexing its internal URL', async () => {
+  const embedded = getSeoPage('/?crt-source=1')
+  assert.equal(embedded.canonical, SEO_ORIGIN + '/')
+  assert.equal(embedded.robots, 'noindex, follow, indexifembedded')
+  assert.ok(!getSeoPage('/').robots.includes('noindex'))
+  assert.equal(getSeoPage('/about?crt-source=1').robots, 'noindex, follow')
+  const {readFile} = await import('node:fs/promises')
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'))
+  const header = config.headers.find(rule => rule.source === '/' && rule.has?.some(match => match.type === 'query' && match.key === 'crt-source' && match.value === '1'))
+  assert.equal(header?.headers.find(item => item.key === 'X-Robots-Tag')?.value, embedded.robots)
+})

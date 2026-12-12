@@ -42,7 +42,12 @@ export function getSeoPage(location) {
   const url = new URL(location, SEO_ORIGIN)
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const found = seoPages.find(item => item.path === path)
-  if (found) return url.searchParams.has('crt-source') ? { ...found, robots: 'noindex, follow' } : found
+  if (found) {
+    if (path === '/' && url.searchParams.get('crt-source') === '1') {
+      return { ...found, robots: 'noindex, follow, indexifembedded' }
+    }
+    return url.searchParams.has('crt-source') ? { ...found, robots: 'noindex, follow' } : found
+  }
   if (path === '/test') return { ...seoPages[0], path, title: `Design Preview | ${SEO_NAME}`, robots: 'noindex, follow' }
   return { ...page(path, `Page Not Found | ${SEO_NAME}`, 'This portfolio page could not be found.', 'Page not found', 'Visit the homepage or explore the project archive.'), robots: 'noindex, follow' }
 }

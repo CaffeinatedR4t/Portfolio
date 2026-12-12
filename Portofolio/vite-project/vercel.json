@@ -19,6 +19,11 @@
   ],
   "headers": [
     {
+      "source": "/",
+      "has": [{ "type": "query", "key": "crt-source", "value": "1" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow, indexifembedded" }]
+    },
+    {
       "source": "/test",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
     }
