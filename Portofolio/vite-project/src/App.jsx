@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { FaVolumeUp, FaVolumeMute } from 'react-icons/fa'
 import Lenis from '@studio-freight/lenis'
 import Navbar from './components/Navbar'
 import Home from './components/Home'
@@ -16,7 +15,7 @@ import ProjectDetailPage from './pages/ProjectDetailPage'
 import HomeCrtPage from './pages/HomeCrtPage'
 import WorkPage from './pages/WorkPage'
 import { PageTransitionProvider } from './components/PageTransition'
-import { siteLayout, soundButton } from './styles/layout.js'
+import { siteLayout } from './styles/layout.js'
 import { applySeo, getSeoPage } from './lib/seo.js'
 
 // Hidden from the homepage but kept for reuse: ScrollReveal, Services, FAQ, Contact,
@@ -24,13 +23,13 @@ import { applySeo, getSeoPage } from './lib/seo.js'
 // Disabled site-wide but kept for reuse: Preloader, WebGLCursor.
 function HomePage() {
   return (
-    <>
+    <div className="contents max-[769px]:[--text-section-title:clamp(24px,6.4vw,36px)]">
       <Home />
       <About />
       <Projects />
       <Certifications />
       <SiteFooter overlap />
-    </>
+    </div>
   )
 }
 
@@ -232,7 +231,7 @@ function App() {
           src="/audio/ytmp3free.cc_the-formula-youtubemp3free.org.mp3"
           loop
           />
-          <Navbar />
+          <Navbar isMuted={isMuted} onToggleSound={() => setIsMuted(prev => !prev)} />
         </>}
 
         <Routes>
@@ -245,14 +244,6 @@ function App() {
           <Route path="*" element={<PlaceholderPage title="404" />} />
         </Routes>
 
-        {!isHomeContent && <button
-          className={`mute-btn ${soundButton}`}
-          onClick={() => setIsMuted(prev => !prev)}
-          aria-label="Toggle Sound"
-          title={isMuted ? 'Unmute' : 'Mute'}
-        >
-          {isMuted ? <FaVolumeMute /> : <FaVolumeUp />}
-        </button>}
       </PageTransitionProvider>
     </div>
   )

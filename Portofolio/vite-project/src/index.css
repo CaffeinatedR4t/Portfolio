@@ -2,6 +2,19 @@
 @import './fonts.css';
 @import './styles/fluidTokens.css';
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Keep the spinner's character cells identical across Safari and Chromium. */
+:is(.logo-ascii, .page-transition-ascii, .loader-ascii) {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-variant-ligatures: none;
+  flex-shrink: 0;
+  width: max-content;
+}
+
 @theme static {
   --font-primary: 'JetBrains Mono', monospace;
   --font-accent: 'Akira Expanded', sans-serif;

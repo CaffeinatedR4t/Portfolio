@@ -23,7 +23,7 @@ export function useSectionEntrance(sectionRef, kind, onFirstCard) {
         boundLenis = window.lenis
         boundLenis.on('scroll', schedule)
       }
-      let values = getSectionEntrance(kind, -section.getBoundingClientRect().top, innerHeight, preference.matches)
+      let values = getSectionEntrance(kind, -section.getBoundingClientRect().top, innerHeight, preference.matches, innerWidth <= 768)
       if (kind === 'certifications') {
         retained = retainCertificationEntrance(retained, values)
         const delta = Math.max(0, Math.min(64, time - lastTime))

@@ -51,7 +51,7 @@ function WorkPage() {
       </div>
 
       <div className="pointer-events-none fixed inset-0 z-20 mix-blend-difference" aria-hidden="true">
-        <img src="/[logo].svg" alt="" className="absolute left-1/2 top-1/2 h-[var(--space-6)] w-[var(--space-6)] -translate-x-1/2 -translate-y-1/2" />
+        <img src="/[logo].svg" alt="" className="absolute left-1/2 top-1/2 size-[clamp(20px,2.083333vw,80px)] -translate-x-1/2 -translate-y-1/2" />
       </div>
 
       <ul className="sr-only">

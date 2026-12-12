@@ -98,7 +98,7 @@ function Certifications() {
             </button>
           </div>}
         </div>
-          <div className="h-[210svh] motion-reduce:hidden" aria-hidden="true" />
+          <div className="h-[210svh] max-[768px]:h-[120svh] motion-reduce:hidden" aria-hidden="true" />
         </div>
       </div>
     </section>}</div>;

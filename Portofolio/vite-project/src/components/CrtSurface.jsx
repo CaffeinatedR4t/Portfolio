@@ -31,6 +31,14 @@ export default function CrtSurface({ enabled = true, pinHorizontalEdges = false,
   const [map] = useState(() => createBendMap(pinHorizontalEdges))
   const [size, setSize] = useState({ width: 1, height: 1 })
   const [localRegions, setLocalRegions] = useState([])
+  // WebKit's SVG displacement compositor is unreliable with nested 3D layers
+  // and iframes on iOS. Keep its glow, but render the actual content directly.
+  const [directRendering] = useState(() => {
+    const ua = navigator.userAgent
+    return /AppleWebKit/.test(ua) && (!/Chrome|Chromium|Edg\//.test(ua)
+      || /iPhone|iPad|iPod/.test(ua))
+  })
+  const bendEnabled = enabled && !directRendering
 
   useLayoutEffect(() => {
     const content = contentRef.current
@@ -53,7 +61,7 @@ export default function CrtSurface({ enabled = true, pinHorizontalEdges = false,
   const regions = [...unfilteredRegions, ...localRegions]
   const hasFlatRegions = unfilteredFrom !== null || regions.length > 0
 
-  return <div data-crt-enabled={enabled} className={flow ? 'relative isolate w-full' : 'relative isolate size-full overflow-hidden'}>
+  return <div data-crt-enabled={enabled} data-crt-renderer={bendEnabled ? 'displacement' : 'direct'} className={flow ? 'relative isolate w-full' : 'relative isolate size-full overflow-hidden'}>
     <svg className="pointer-events-none absolute size-0" aria-hidden="true">
       <defs>
         <filter id={filterId} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
@@ -79,7 +87,7 @@ export default function CrtSurface({ enabled = true, pinHorizontalEdges = false,
       </defs>
     </svg>
     <div ref={contentRef} data-crt-content="" className={flow ? 'relative' : 'absolute inset-0'} style={{
-      filter: enabled ? `url(#${filterId})` : undefined,
+      filter: bendEnabled ? `url(#${filterId})` : undefined,
       textShadow: enabled ? '0 0 5px #ffffff35, -0.6px 0 #ffffff33, 0.6px 0 #ffffff22' : undefined,
     }}>{children}</div>
   </div>

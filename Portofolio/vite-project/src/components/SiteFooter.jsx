@@ -13,7 +13,7 @@ export default function SiteFooter({ overlap = false }) {
     </div>
     <div
       ref={revealRef}
-      className="matrix-reveal-spacer pointer-events-none relative z-[1] hidden h-[40vh] bg-transparent min-[769px]:block"
+      className="matrix-reveal-spacer pointer-events-none relative z-[1] h-[clamp(200px,30svh,300px)] bg-transparent min-[769px]:h-[40vh]"
       aria-hidden="true"
     />
     <StickyMatrix revealRef={revealRef} />

@@ -33,6 +33,18 @@ test('certification details are ready shortly after the cards finish rising', ()
   assert.ok(after.details > 0)
 })
 
+test('mobile certifications keep the sequence but finish within one viewport of travel', () => {
+  const viewport = 844
+  const title = getSectionEntrance('certifications', viewport * 0.13, viewport, false, true)
+  assert.equal(title.title, 1)
+  assert.equal(title.content, 0)
+  const cards = getSectionEntrance('certifications', viewport * 0.5, viewport, false, true)
+  assert.ok(cards.content > 0 && cards.content < 1)
+  assert.equal(cards.details, 0)
+  assert.deepEqual(getSectionEntrance('certifications', viewport, viewport, false, true), { title: 1, content: 1, details: 1 })
+  assert.deepEqual(getSectionEntrance('about', 200, viewport, false, true), getSectionEntrance('about', 200, viewport))
+})
+
 test('scroll phases scale with viewport height and reverse without retaining stale visibility', () => {
   for (const kind of ['about', 'certifications']) {
     assert.deepEqual(getSectionEntrance(kind, 310, 620), getSectionEntrance(kind, 400, 800))

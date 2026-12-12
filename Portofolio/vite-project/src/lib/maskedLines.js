@@ -29,15 +29,25 @@ export function mountMaskedLines(element, text) {
   }
   const split = () => {
     if (disposed) return
-    element.textContent = text
-    const node = element.firstChild
-    const range = document.createRange()
+    // Measure word boxes, not character Ranges. WebKit can report a newline's
+    // box on the adjacent line, isolating the first letter of the next word.
+    const measuring = document.createDocumentFragment()
+    const words = []
+    for (const match of text.matchAll(/\n|[^\S\n]+|\S+/g)) {
+      if (match[0] === '\n') measuring.append(document.createElement('br'))
+      else if (/^\s+$/.test(match[0])) measuring.append(document.createTextNode(match[0]))
+      else {
+        const word = document.createElement('span')
+        word.style.display = 'inline-block'
+        word.textContent = match[0]
+        measuring.append(word)
+        words.push({ element: word, start: match.index, end: match.index + match[0].length })
+      }
+    }
+    element.replaceChildren(measuring)
     const measurements = []
-    // Character ranges also handle long words that wrap on narrow screens.
-    for (let index = 0; index < text.length; index++) {
-      range.setStart(node, index)
-      range.setEnd(node, index + 1)
-      measurements.push({ start: index, end: index + 1, top: range.getBoundingClientRect().top })
+    for (const word of words) {
+      measurements.push({ start: word.start, end: word.end, top: word.element.getBoundingClientRect().top })
     }
     const content = groupMeasuredLines(text, measurements)
     const fragment = document.createDocumentFragment()

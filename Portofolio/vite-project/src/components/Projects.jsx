@@ -71,6 +71,14 @@ function Projects() {
       const stride = panel.clientHeight + (parseFloat(getComputedStyle(stack).rowGap) || 0)
       const hold = (parseFloat(getComputedStyle(stack).rowGap) || 0)
         + (parseFloat(getComputedStyle(stack).getPropertyValue('--work-tail')) || 0)
+      // Keep every sticky slot and its animation intact. Reclaim only the empty
+      // space after the final artwork, outside the stack's scroll geometry.
+      const lastPanel = panelRefs.current.at(-1)
+      const lastCard = cardRefs.current.at(-1)
+      const normalFlow = getComputedStyle(panel).position !== 'sticky'
+      const tailHeight = stack.querySelector('.work-stack-tail')?.offsetHeight ?? 0
+      const buttonOffset = normalFlow ? 22 : 54 - (lastPanel.clientHeight - lastCard.clientHeight) / 2 - tailHeight
+      stack.closest('.works-section').style.setProperty('--work-button-offset', `${buttonOffset}px`)
       layout = {
         top: stack.getBoundingClientRect().top + scrollY,
         // Full-viewport slots plus the reference desktop/mobile row gap.
@@ -127,7 +135,7 @@ function Projects() {
       <div className="h-[max(0px,calc(var(--works-lead-height)-var(--works-heading-height)+10px))] motion-reduce:h-[10px]" aria-hidden="true" />
 
       {/* Full-viewport sticky slots + Turugshan card size; measured scroll gaps and a trailing hold */}
-      <div className="work-stack mx-auto grid w-full grid-cols-[minmax(0,1fr)] items-start gap-y-[var(--work-gap)] [--work-gap:140px] [--work-tail:517px] max-[809px]:[--work-gap:240px] motion-reduce:[--work-gap:32px] motion-reduce:[--work-tail:0px] [@media(max-width:968px)_and_(max-height:600px)]:[--work-gap:32px] [@media(max-width:968px)_and_(max-height:600px)]:[--work-tail:0px]" ref={stackRef}>
+      <div className="work-stack mx-auto grid w-full grid-cols-[minmax(0,1fr)] items-start gap-y-[var(--work-gap)] [--work-gap:140px] [--work-tail:517px] max-[769px]:[--work-tail:clamp(120px,20svh,180px)] max-[809px]:[--work-gap:240px] motion-reduce:[--work-gap:32px] motion-reduce:[--work-tail:0px] [@media(max-width:968px)_and_(max-height:600px)]:[--work-gap:32px] [@media(max-width:968px)_and_(max-height:600px)]:[--work-tail:0px]" ref={stackRef}>
         {homepageProjects.map((project, index) => (
           <article
             key={project.id}
@@ -169,7 +177,7 @@ function Projects() {
         className="work-hover-label pointer-events-none fixed top-0 left-0 z-[1100] flex min-h-[29px] w-max max-w-[calc(100vw-24px)] items-center justify-center rounded-none bg-white px-4 py-1 text-center font-primary text-[length:var(--text-sm)] font-normal leading-[1.1] text-black opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
       />
 
-      <div className="all-works-row relative z-[5] mt-8 flex justify-center px-[var(--gutter)]">
+      <div className="all-works-row relative z-[5] mt-8 max-[769px]:mt-[var(--work-button-offset,22px)] flex justify-center px-[var(--gutter)]">
         <Link
           ref={allWorksRef}
           to="/work"
@@ -182,7 +190,7 @@ function Projects() {
           ALL WORKS
         </Link>
       </div>
-      <div className="works-certifications-gap h-[40svh] motion-reduce:h-12" aria-hidden="true" />
+      <div className="works-certifications-gap h-[40svh] max-[769px]:h-[6svh] motion-reduce:h-12" aria-hidden="true" />
     </section>
   )
 }

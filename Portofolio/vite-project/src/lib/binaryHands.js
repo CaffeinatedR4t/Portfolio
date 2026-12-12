@@ -8,7 +8,7 @@ export const HAND_CROPS = [[0, 0.06, 0.47, 0.4], [0.53, 0.06, 0.47, 0.4],
 export function getBinaryHandLayout(width, height) {
   // Width controls the scale. Short reveals intentionally crop the hands rather
   // than shrinking them inward and leaving floating wrists on wide displays.
-  const handWidth = width * 0.56
+  const handWidth = width <= 768 ? Math.max(width * 0.56, height * 0.78 * (1263.36 / 608)) : width * 0.56
   const handHeight = handWidth / (1263.36 / 608)
   const gap = Math.min(width * 0.035, handWidth * 0.1)
   const cellWidth = Math.max(4, Math.min(9, width / 220))

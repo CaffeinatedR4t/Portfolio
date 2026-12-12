@@ -4,8 +4,9 @@ import { mountAsciiBracketSpinner, registerLogoClick } from '../lib/asciiBracket
 import { usePageTransition } from '../lib/pageTransitionContext.js';
 import { scrambleText } from '../lib/workConstellation.js';
 import BurgerMenuIcon from './BurgerMenuIcon.jsx';
+import SoundButton from './SoundButton.jsx';
 
-function Navbar() {
+function Navbar({ isMuted, onToggleSound }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { goTo, active } = usePageTransition();
   useEffect(() => {
@@ -61,10 +62,14 @@ function Navbar() {
           <Logo />
         </div>
 
+        <div className="ml-auto hidden items-center gap-[8px] max-[968px]:flex">
+          <SoundButton mobile isMuted={isMuted} onToggle={onToggleSound} />
         <button className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`} onClick={() => setMobileMenuOpen(open => !open)} aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen}>
           <BurgerMenuIcon open={mobileMenuOpen} />
         </button>
+        </div>
       </nav>
+      <SoundButton isMuted={isMuted} onToggle={onToggleSound} />
 
       <div className={`mobile-menu-overlay ${mobileMenuOpen ? 'active' : ''}`}>
         <div className="mobile-menu-content">

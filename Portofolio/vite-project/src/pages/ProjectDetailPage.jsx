@@ -1,12 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { motion as Motion, useScroll } from 'framer-motion'
 import { projects } from '../data/projects.js'
 import { usePageTransition } from '../lib/pageTransitionContext.js'
 import CrtSurface from '../components/CrtSurface.jsx'
 import MaskedLines from '../components/MaskedLines.jsx'
 import SiteFooter from '../components/SiteFooter.jsx'
 import PlaceholderPage from './PlaceholderPage.jsx'
+import { getProjectTitleLayout } from '../lib/projectTitle.js'
 
 const buttonStyle = 'relative isolate inline-flex min-h-[var(--control-height)] items-center justify-center gap-6 overflow-hidden rounded-none border border-white bg-black px-[var(--btn-pad-x)] py-[var(--btn-pad-y)] font-primary text-[length:var(--btn-font)] font-semibold leading-none tracking-[var(--track-2)] text-white no-underline transition-colors duration-300 before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-white before:transition-transform before:duration-300 before:content-[\'\'] hover:text-black hover:before:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:before:transition-none'
 const sectionLabel = 'font-primary text-[length:var(--text-label)] font-medium uppercase tracking-[0.12em] text-white/50'
@@ -30,11 +30,32 @@ export default function ProjectDetailPage() {
 }
 
 function ProjectDetailContent({ project, index, previous, next, preview }) {
-  const titleWords = project.title.trim().split(/\s+/).filter(word => word !== '-').slice(0, 2)
-  const titleFit = Math.max(...titleWords.map(word => word.length)) * 1.2
+  const titleRef = useRef(null)
+  const [titleLayout, setTitleLayout] = useState(() => getProjectTitleLayout(project.title))
   const year = project.date?.match(/\d{4}/)?.[0] ?? (project.slug === 'sonority-music-studio' ? '2026' : '—')
   const isGridism = project.slug === 'gridism'
-  const { scrollYProgress } = useScroll()
+
+  useLayoutEffect(() => {
+    const title = titleRef.current
+    const context = document.createElement('canvas').getContext('2d')
+    let alive = true
+    let lastWidth = -1
+    const measure = () => {
+      if (!alive || !context) return
+      const style = getComputedStyle(title)
+      const width = title.clientWidth
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      const tracking = parseFloat(style.letterSpacing) || 0
+      setTitleLayout(getProjectTitleLayout(project.title, Math.max(1, width - 4), text =>
+        context.measureText(text).width + Math.max(0, text.length - 1) * tracking))
+      lastWidth = width
+    }
+    measure()
+    document.fonts.ready.then(measure)
+    const observer = new ResizeObserver(() => { if (title.clientWidth !== lastWidth) measure() })
+    observer.observe(title)
+    return () => { alive = false; observer.disconnect() }
+  }, [project.title])
 
   useEffect(() => {
     if (window.lenis) window.lenis.scrollTo(0, { immediate: true })
@@ -48,14 +69,13 @@ function ProjectDetailContent({ project, index, previous, next, preview }) {
         <p className="m-0 text-center max-sm:text-[length:var(--text-2xs)] max-sm:tracking-normal">[{String(index + 1).padStart(3, '0')}]</p>
         <p className="m-0 text-right">{year}</p>
       </header>
-      <Motion.div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-40 h-px origin-left bg-accent-red" style={{ scaleX: scrollYProgress }} />
 
       <div className="mx-auto w-full max-w-[var(--content-wide)] px-[var(--page-gutter)] pt-[var(--page-top)]">
         <CrtSurface flow intensity={0.035} unfilteredSelectors="a, button">
           <section aria-labelledby="project-name" className="px-3 pt-3">
-            <h1 id="project-name" className="m-0 text-center font-accent font-bold uppercase leading-[0.95] tracking-[-0.055em] [container-type:inline-size]" style={{ '--title-fit': titleFit }}>
-              <span className="block text-[min(var(--text-project-title),calc(100cqw/var(--title-fit)))]">
-                {titleWords.map((word, index) => <span key={index}>{index > 0 ? ' ' : ''}<span data-title-word="" className="inline-block whitespace-nowrap">{word}</span></span>)}
+            <h1 ref={titleRef} id="project-name" aria-label={project.title} className="m-0 text-center font-accent text-[length:var(--text-project-title)] font-bold uppercase leading-[0.95] tracking-[-0.055em]" style={{ '--title-scale': titleLayout.scale }}>
+              <span className="block text-[length:calc(1em*var(--title-scale))]">
+                {titleLayout.lines.map((line, index) => <span key={index} data-title-line="" className="block whitespace-nowrap">{line}</span>)}
               </span>
             </h1>
 
