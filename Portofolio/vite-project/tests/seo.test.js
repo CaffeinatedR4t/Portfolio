@@ -66,3 +66,11 @@ test('project archive schema exposes all existing works as a canonical item list
   assert.deepEqual(list.itemListElement.map(item => item.url), projects.map(project => SEO_ORIGIN + project.path))
   assert.ok(list.itemListElement.every((item, index) => item.position === index + 1))
 })
+
+test('sharing previews use the existing portfolio logo with its actual dimensions', () => {
+  const head = renderSeoHead(getSeoPage('/'))
+  assert.ok(head.includes('property="og:image" content="https://jeremyjoseph.vercel.app/weblogo.png"'))
+  assert.ok(head.includes('name="twitter:image" content="https://jeremyjoseph.vercel.app/weblogo.png"'))
+  assert.ok(head.includes('property="og:image:width" content="500"'))
+  assert.ok(head.includes('property="og:image:height" content="500"'))
+})

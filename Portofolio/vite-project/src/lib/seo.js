@@ -3,7 +3,7 @@ import { projects } from '../data/projects.js'
 export const SEO_ORIGIN = 'https://jeremyjoseph.vercel.app'
 export const SEO_NAME = 'Jeremy Joseph Pohar'
 const intro = 'A Software Engineer, Full-Stack Developer, and Founder with over 4 years of experience building secure, scalable digital products across web, mobile, and AI.'
-const image = `${SEO_ORIGIN}/images/portfolio-social.png`
+const image = `${SEO_ORIGIN}/weblogo.png`
 const person = {
   '@type': 'Person', '@id': `${SEO_ORIGIN}/#person`, name: SEO_NAME,
   alternateName: ['Jeremy Joseph', 'Jeremy', 'CaffeinatedR4t'], url: `${SEO_ORIGIN}/`,
@@ -107,8 +107,8 @@ export function renderSeoHead(metadata) {
     <meta property="og:title" content="${e(metadata.title)}" />
     <meta property="og:description" content="${e(metadata.description)}" />
     <meta property="og:image" content="${image}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content="500" />
+    <meta property="og:image:height" content="500" />
     <meta property="og:image:alt" content="${SEO_NAME} — Software Engineer, Full-Stack Developer, Founder" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${e(metadata.title)}" />
