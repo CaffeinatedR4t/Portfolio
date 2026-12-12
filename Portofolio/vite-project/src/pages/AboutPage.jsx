@@ -5,7 +5,6 @@ import { mountProfileInteraction } from '../lib/profileInteraction.js'
 import { getProfileAge } from '../lib/profileAge.js'
 import { needsDirectRendering } from '../lib/browserRendering.js'
 import { createProfileCanvasRenderer } from '../lib/profileCanvas.js'
-import { useSearchParams } from 'react-router-dom'
 
 const introduction = 'A Software Engineer, Full-Stack Developer, and Founder with over 4 years of experience building secure, scalable digital products across web, mobile, and AI.'
 const rows = profileBracketAscii.split('\n')
@@ -98,10 +97,7 @@ function NativeAboutPage() {
 }
 
 export default function AboutPage() {
-  const [params] = useSearchParams()
-  const direct = needsDirectRendering()
-  const previewMotion = params.get('safari-motion') === '1'
-  return <ProfileBoundary>{direct && !previewMotion ? <NativeAboutPage /> : <EnhancedAboutPage safeRendering={direct} />}</ProfileBoundary>
+  return <ProfileBoundary><EnhancedAboutPage safeRendering={needsDirectRendering()} /></ProfileBoundary>
 }
 
 function ProfileHeader({ age }) {
