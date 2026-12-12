@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import CrtSurface from '../components/CrtSurface.jsx'
 import { profileBracketAscii } from '../data/profileAscii.js'
 import { mountProfileInteraction } from '../lib/profileInteraction.js'
 import { getProfileAge } from '../lib/profileAge.js'
+import { needsDirectRendering } from '../lib/browserRendering.js'
 
 const introduction = 'A Software Engineer, Full-Stack Developer, and Founder with over 4 years of experience building secure, scalable digital products across web, mobile, and AI.'
 const rows = profileBracketAscii.split('\n')
@@ -45,18 +46,68 @@ function ProfileCopy({ copy }) {
   </div>
 }
 
-function ProfileAscii({ logoRef, spinRef, open, onToggle }) {
-  return <div ref={logoRef} data-profile-logo="" className="absolute top-[24svh] left-1/2 z-10 aspect-square w-[clamp(180px,24vw,300px)] max-sm:w-[var(--profile-logo-size)] origin-center [perspective:1000px]">
-    <button ref={spinRef} type="button" data-profile-spin="" aria-label={open ? 'Close ASCII brackets' : 'Open ASCII brackets'} aria-pressed={open} onClick={onToggle} className="relative flex size-full cursor-grab items-center justify-center border-0 bg-transparent p-0 text-white outline-offset-8 [transform-style:preserve-3d] active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-white">
+function ProfileAscii({ logoRef, spinRef, open, onToggle, flat = false }) {
+  return <div ref={logoRef} data-profile-logo="" className={flat
+    ? 'relative mx-auto mb-[32px] aspect-square w-[var(--profile-logo-size)]'
+    : 'absolute top-[24svh] left-1/2 z-10 aspect-square w-[clamp(180px,24vw,300px)] max-sm:w-[var(--profile-logo-size)] origin-center [perspective:1000px]'}>
+    <button ref={spinRef} type="button" data-profile-spin="" aria-label={open ? 'Close ASCII brackets' : 'Open ASCII brackets'} aria-pressed={open} onClick={onToggle} className={`relative flex size-full cursor-grab items-center justify-center border-0 bg-transparent p-0 text-white outline-offset-8 ${flat ? '' : '[transform-style:preserve-3d]'} active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-white`}>
       <span className="sr-only">Jeremy Joseph Pohar ASCII logo</span>
-      {halves.map((text, index) => <span key={index} data-ascii-half={index} aria-hidden="true" className="relative block h-full w-1/2 transition-transform duration-500 ease-out [transform-style:preserve-3d] motion-reduce:transition-none" style={{ transform: open ? `translateX(${index === 0 ? '-32%' : '32%'})` : 'translateX(0)' }}>
-        {[0, 1, 2, 3].map(depth => <pre key={depth} className="pointer-events-none absolute inset-0 m-0 select-none whitespace-pre bg-transparent text-left font-primary text-[clamp(5.55px,0.74vw,9.25px)] max-sm:text-[calc(var(--profile-logo-size)/32.4)] leading-[1.55] tracking-normal" style={{ transform: `translateZ(${-depth * 1.2}px)`, opacity: depth === 0 ? 1 : 0.18 }} >{text}</pre>)}
+      {halves.map((text, index) => <span key={index} data-ascii-half={index} aria-hidden="true" className={`relative block h-full w-1/2 transition-transform duration-500 ease-out ${flat ? '' : '[transform-style:preserve-3d]'} motion-reduce:transition-none`} style={{ transform: open ? `translateX(${index === 0 ? '-32%' : '32%'})` : 'translateX(0)' }}>
+        {(flat ? [0] : [0, 1, 2, 3]).map(depth => <pre key={depth} className={`pointer-events-none absolute inset-0 m-0 select-none whitespace-pre bg-transparent text-left font-primary ${flat ? 'text-[calc(var(--profile-logo-size)/32.4)]' : 'text-[clamp(5.55px,0.74vw,9.25px)] max-sm:text-[calc(var(--profile-logo-size)/32.4)]'} leading-[1.55] tracking-normal`} style={{ transform: flat ? undefined : `translateZ(${-depth * 1.2}px)`, opacity: depth === 0 ? 1 : 0.18 }} >{text}</pre>)}
       </span>)}
     </button>
   </div>
 }
 
+class ProfileBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(error) { console.error('Profile enhancement failed; using native layout.', error) }
+  render() { return this.state.failed ? <NativeAboutPage /> : this.props.children }
+}
+
+function NativeAboutPage() {
+  const copiesRef = useRef(null)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    document.body.style.overflow = ''
+    window.lenis?.start?.()
+    const wrap = () => {
+      const copy = copiesRef.current?.firstElementChild
+      if (!copy || document.activeElement?.closest('[data-native-profile] a, [data-native-profile] button')) return
+      const height = copy.offsetHeight
+      if (height > innerHeight && scrollY >= height) {
+        if (window.lenis) window.lenis.scrollTo(scrollY % height, { immediate: true })
+        else window.scrollTo(0, scrollY % height)
+      }
+    }
+    window.addEventListener('scroll', wrap, { passive: true })
+    return () => window.removeEventListener('scroll', wrap)
+  }, [])
+  return <main data-native-profile="" aria-label="About Jeremy Joseph Pohar" className="relative z-20 min-h-[100svh] bg-black font-primary text-white [--profile-logo-size:clamp(120px,34vw,180px)] [&_[data-profile-row]]:max-w-none! [&_[data-profile-copy]]:pb-0!">
+    <ProfileHeader age={getProfileAge()} />
+    <div ref={copiesRef}>
+      {[0, 1].map(copy => <div key={copy} className="min-h-[100svh] px-[20px] pt-[100px] pb-[calc(var(--dock-height)+var(--dock-offset)+48px)]">
+        <ProfileAscii flat open={open} onToggle={() => setOpen(value => !value)} />
+        <div className="mx-auto max-w-[var(--content-profile)]"><ProfileCopy copy={0} /></div>
+      </div>)}
+    </div>
+  </main>
+}
+
 export default function AboutPage() {
+  return <ProfileBoundary>{needsDirectRendering() ? <NativeAboutPage /> : <EnhancedAboutPage />}</ProfileBoundary>
+}
+
+function ProfileHeader({ age }) {
+  return <header className="pointer-events-none fixed inset-x-0 top-0 z-20 grid grid-cols-3 items-center bg-black px-[var(--header-gutter)] py-[var(--header-pad-y)] font-primary text-[length:var(--text-xs)] leading-[1.7] tracking-[0.12em] text-white">
+    <h1 className="m-0 font-accent text-[length:var(--text-page-title)] font-bold leading-none tracking-normal">ABOUT</h1>
+    <p className="m-0 whitespace-nowrap text-center max-[480px]:text-[length:var(--text-2xs)] max-[480px]:tracking-normal">Jeremy Joseph Pohar</p>
+    <p data-profile-age="" className="m-0 whitespace-nowrap text-right" aria-label={`Age: ${age.split(':')[0]} years, ${age.split(':')[1]} months, ${age.split(':')[2]} days`}>[{age}]</p>
+  </header>
+}
+
+function EnhancedAboutPage() {
   const stageRef = useRef(null)
   const reelRef = useRef(null)
   const logoRef = useRef(null)

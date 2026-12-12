@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { mountAsciiBracketSpinner } from '../lib/asciiBracketSpinner.js'
+import { mountAsciiTransitionCanvas } from '../lib/asciiTransitionCanvas.js'
 import { PageTransitionContext } from '../lib/pageTransitionContext.js'
 import {
   PAGE_TRANSITION_COVER_MS,
@@ -72,12 +72,13 @@ export function PageTransitionProvider({ children }) {
 
 function PageTransitionOverlay({ phase }) {
   const preRef = useRef(null)
+  const canvasRef = useRef(null)
   const active = phase !== 'idle'
 
   // Layout effect so the text exists before the fly-in measures its size.
   useLayoutEffect(() => {
     if (!active) return undefined
-    return mountAsciiBracketSpinner(preRef.current, { easterEgg: true })
+    return mountAsciiTransitionCanvas(canvasRef.current)
   }, [active])
 
   useLayoutEffect(() => {
@@ -100,7 +101,9 @@ function PageTransitionOverlay({ phase }) {
     <>
       <div className={`page-transition-veil ${phase === 'revealing' ? 'is-leaving' : ''}`} aria-hidden="true" />
       <div className="page-transition-stage" aria-hidden="true">
-        <pre ref={preRef} className="page-transition-ascii" />
+        <div ref={preRef} data-transition-art="" className="relative aspect-[3/2] w-[clamp(194.4px,51.84vw,1296px)] max-w-[calc(100vw-32px)] shrink-0 origin-center">
+          <canvas ref={canvasRef} data-transition-canvas="" className="absolute inset-0 block size-full" />
+        </div>
       </div>
     </>
   )

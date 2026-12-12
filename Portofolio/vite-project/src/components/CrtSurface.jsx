@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { needsDirectRendering } from '../lib/browserRendering.js'
 
 // A radial displacement field bends the rendered text like curved CRT glass.
 function createBendMap(pinHorizontalEdges) {
@@ -33,11 +34,7 @@ export default function CrtSurface({ enabled = true, pinHorizontalEdges = false,
   const [localRegions, setLocalRegions] = useState([])
   // WebKit's SVG displacement compositor is unreliable with nested 3D layers
   // and iframes on iOS. Keep its glow, but render the actual content directly.
-  const [directRendering] = useState(() => {
-    const ua = navigator.userAgent
-    return /AppleWebKit/.test(ua) && (!/Chrome|Chromium|Edg\//.test(ua)
-      || /iPhone|iPad|iPod/.test(ua))
-  })
+  const [directRendering] = useState(() => needsDirectRendering())
   const bendEnabled = enabled && !directRendering
 
   useLayoutEffect(() => {

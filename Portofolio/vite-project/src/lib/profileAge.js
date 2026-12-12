@@ -1,9 +1,7 @@
-const jakartaDate = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Jakarta', year: 'numeric', month: 'numeric', day: 'numeric',
-})
-
 export function getProfileAge(now = new Date()) {
-  const date = Object.fromEntries(jakartaDate.formatToParts(now).filter(part => part.type !== 'literal').map(part => [part.type, Number(part.value)]))
+  // Jakarta has a fixed UTC+7 offset; avoid Intl setup in the route module.
+  const local = new Date(now.getTime() + 7 * 3600000)
+  const date = { year: local.getUTCFullYear(), month: local.getUTCMonth() + 1, day: local.getUTCDate() }
   let years = date.year - 2006
   let months = date.month - 1
   let days = date.day - 16

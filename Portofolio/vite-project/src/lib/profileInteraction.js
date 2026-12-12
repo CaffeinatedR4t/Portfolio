@@ -54,8 +54,6 @@ export function mountProfileInteraction({ stage, reel, logo, spin, closeBrackets
   let dimensions = { width: 1, height: 1, logoWidth: 1, logoHeight: 1, logoTop: 0 }
   let orientationOrigin = null
   const priorOverflow = document.body.style.overflow
-  document.body.style.overflow = 'hidden'
-  window.lenis?.stop()
 
   const paint = () => {
     const offset = wrapProfileScroll(scroll.value, loopHeight)
@@ -200,7 +198,11 @@ export function mountProfileInteraction({ stage, reel, logo, spin, closeBrackets
     scroll.target = scroll.value = wrapProfileScroll(row.getBoundingClientRect().top - copy.getBoundingClientRect().top + reel.offsetTop - dimensions.height / 2, loopHeight)
     schedule()
   }
+  // Validate layout before locking scrolling or attaching interaction listeners.
+  measure()
   const observer = new ResizeObserver(measure)
+  document.body.style.overflow = 'hidden'
+  window.lenis?.stop()
   observer.observe(stage)
   observer.observe(reel.firstElementChild)
   stage.addEventListener('wheel', wheel, { passive: false })
